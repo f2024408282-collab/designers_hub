@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDrop — Administrative Command Terminal</title>
+  <!-- Google Fonts & Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Tab active panel logic inside admin */
+    .admin-panel {
+      display: none;
+    }
+    .admin-panel.active {
+      display: block;
+    }
+  </style>
+</head>
+<body style="background-color: #0c0c0c;">
+
+  <!-- Toast Wrapper -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="navbar" style="border-bottom: 2px solid var(--accent-gold);">
+    <div class="logo-container">
+      <a href="index.html" class="logo-text">DesignDrop.</a>
+      <span class="badge badge-pending" style="font-family: var(--font-mono); font-size:9px; font-weight:700; margin-left:1rem; border-color:var(--accent-gold); color:var(--accent-gold)">HQ ADMIN PANEL</span>
+    </div>
+    
+    <nav class="nav-links" id="nav-menu">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="feed.html" class="nav-link">Feed</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="about.html" class="nav-link">About</a>
+    </nav>
+    
+    <div class="nav-auth" id="nav-auth-section">
+      <!-- Dynamic header load -->
+    </div>
+  </header>
+
+  <!-- ADMIN BODY WRAPPER -->
+  <main class="container" style="padding-top:3rem; padding-bottom:6rem;">
+    
+    <!-- PAGE TITLE -->
+    <div style="border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:1.5rem; margin-bottom:3rem; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <h5 style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.2rem; color: var(--accent-gold); margin-bottom: 0.5rem;"><i class="fa-solid fa-shield-halved"></i> HQ Administrative Portal</h5>
+        <h1 style="font-size: 2.3rem; font-weight:400; margin:0; font-family: var(--font-serif)">Atelier Command <span>Dashboard</span></h1>
+      </div>
+
+      <!-- Quick Tab Toggles -->
+      <div style="display:flex; gap:0.5rem; background-color: var(--bg-surface); padding:0.35rem; border-radius:4px; border:1px solid var(--border-color)">
+         <button class="btn btn-sm btn-secondary active" onclick="switchAdminTab('users')" id="btn-sec-users" style="font-family:var(--font-sans); text-transform:none; border:none;">Users Directory</button>
+         <button class="btn btn-sm btn-secondary" onclick="switchAdminTab('b2b')" id="btn-sec-b2b" style="font-family:var(--font-sans); text-transform:none; border:none;">B2B Suiting</button>
+         <button class="btn btn-sm btn-secondary" onclick="switchAdminTab('lookbooks')" id="btn-sec-lookbooks" style="font-family:var(--font-sans); text-transform:none; border:none;">Feed Moderating</button>
+      </div>
+    </div>
+
+    <!-- STATISTICS CARDS GRID -->
+    <div class="grid-cols-1 grid-sm-2 grid-lg-4 gap-md" style="margin-bottom: 4rem;">
+       <!-- Stats 1 -->
+       <div class="config-summary" style="padding:1.5rem; margin-bottom:0;">
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); text-transform:uppercase; display:block;">Registered Users</span>
+          <div style="font-family:var(--font-serif); font-size: 1.8rem; color:var(--accent-gold); font-weight:600; margin:0.25rem 0;" id="stat-total-users">0</div>
+          <span style="font-size:10px; color:var(--text-secondary);"><i class="fa-solid fa-users" style="margin-right:0.3rem;"></i> In local database</span>
+       </div>
+
+       <!-- Stats 2 -->
+       <div class="config-summary" style="padding:1.5rem; margin-bottom:0;">
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); text-transform:uppercase; display:block;">Total B2B Customs</span>
+          <div style="font-family:var(--font-serif); font-size: 1.8rem; color:var(--accent-gold); font-weight:600; margin:0.25rem 0;" id="stat-total-b2b">0</div>
+          <span style="font-size:10px; color:var(--text-secondary);"><i class="fa-solid fa-industry" style="margin-right:0.3rem;"></i> Active production runs</span>
+       </div>
+
+       <!-- Stats 3 -->
+       <div class="config-summary" style="padding:1.5rem; margin-bottom:0;">
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); text-transform:uppercase; display:block;">Total Shared Lookbooks</span>
+          <div style="font-family:var(--font-serif); font-size: 1.8rem; color:var(--accent-gold); font-weight:600; margin:0.25rem 0;" id="stat-total-lookbooks">0</div>
+          <span style="font-size:10px; color:var(--text-secondary);"><i class="fa-solid fa-camera-retro" style="margin-right:0.3rem;"></i> Public designs posted</span>
+       </div>
+
+       <!-- Stats 4 -->
+       <div class="config-summary" style="padding:1.5rem; margin-bottom:0;">
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted); text-transform:uppercase; display:block;">Estimated Ledger Revenue</span>
+          <div style="font-family:var(--font-serif); font-size: 1.8rem; color:var(--accent-gold); font-weight:600; margin:0.25rem 0;" id="stat-estimated-revenue">$0</div>
+          <span style="font-size:10px; color:var(--accent-success);"><i class="fa-solid fa-circle-dollar-to-slot" style="margin-right:0.3rem;"></i> Mock funds computed</span>
+       </div>
+    </div>
+
+
+    <!-- ==========================================
+         PANEL 1: SYSTEM USERS DIRECTORY
+         ========================================== -->
+    <section class="admin-panel active" id="pane-users">
+       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+          <h3 style="font-size: 1.3rem; margin:0; font-family: var(--font-serif);">Couturiers &amp; Client Registry</h3>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">REFRESHED SYSTEM RECORDS</span>
+       </div>
+
+       <div class="table-wrapper">
+          <table class="table" id="table-admin-users">
+             <thead>
+                <tr>
+                   <th>Registered User Name</th>
+                   <th>Email Credentials</th>
+                   <th>Platform Role</th>
+                   <th>Membership Licensing</th>
+                   <th style="text-align: right;">Administrative Override Actions</th>
+                </tr>
+             </thead>
+             <tbody>
+                <tr>
+                   <td colspan="5" style="text-align:center; padding:3rem 0;"><span class="loader-spinner"></span></td>
+                </tr>
+             </tbody>
+          </table>
+       </div>
+    </section>
+
+
+    <!-- ==========================================
+         PANEL 2: B2B LEASE & MANUFACTURING QUEUE
+         ========================================== -->
+    <section class="admin-panel" id="pane-b2b">
+       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+          <h3 style="font-size: 1.3rem; margin:0; font-family: var(--font-serif);">Interactive Manufacturing Runways</h3>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">FACTORY COMTROLLERS DEPLOYED</span>
+       </div>
+
+       <div class="table-wrapper">
+          <table class="table" id="table-admin-b2b">
+             <thead>
+                <tr>
+                   <th>Batch Reference ID</th>
+                   <th>Suit Specs (Color, Print, Accents)</th>
+                   <th>Ordered Quantity</th>
+                   <th>Current Pipeline Phase</th>
+                   <th style="text-align: right;">Trigger Phase Shift</th>
+                </tr>
+             </thead>
+             <tbody>
+                <tr>
+                   <td colspan="5" style="text-align:center; padding:3rem 0;"><span class="loader-spinner"></span></td>
+                </tr>
+             </tbody>
+          </table>
+       </div>
+    </section>
+
+
+    <!-- ==========================================
+         PANEL 3: COMMUNITY MODERATING PORTFOLIOS
+         ========================================== -->
+    <section class="admin-panel" id="pane-lookbooks">
+       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+          <h3 style="font-size: 1.3rem; margin:0; font-family: var(--font-serif);">Design Content Moderating Station</h3>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">IMMUTABLE LOOKBOOKS LIST</span>
+       </div>
+
+       <div class="grid-cols-1 grid-sm-2 grid-lg-3 gap-md" id="admin-lookbooks-grid">
+          <!-- Dynamically populated lookbook posts complete with instant delete actions -->
+       </div>
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col" style="grid-column: span 2;">
+          <div class="footer-logo">DesignDrop.</div>
+          <p style="max-width: 320px; font-size: 0.8rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">Connecting premier clothing designers with luxury direct retail buyers and corporate manufacturing clients on an immutable, secure ledger platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Ecosystem</h4>
+          <a href="feed.html" class="footer-link">Social Feed</a>
+          <a href="shop.html" class="footer-link">Apparel Boutique</a>
+          <a href="about.html" class="footer-link">B2B Specifications</a>
+        </div>
+        <div class="footer-col">
+          <h4>Platform Hub</h4>
+          <a href="login.html" class="footer-link">Designer Join</a>
+          <a href="dashboard.html" class="footer-link">Membership Status</a>
+          <a href="admin.html" class="footer-link">Admin Operations</a>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <div>&copy; 2026 DesignDrop. All copyrights and design registries reserved.</div>
+        <div style="display: flex; gap: 1rem; font-family: var(--font-mono); font-size: 10px; color: var(--accent-gold);">
+          <span>ENV: Production</span>
+          <span>•</span>
+          <span>Database: Supabase Postgres</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    const BASE_URL = 'http://localhost:8000';
+
+    // Host resolver
+    const API_BASE_URL = window.location.host.includes('3000') 
+      ? `${window.location.protocol}//${window.location.host}/api` 
+      : `${BASE_URL}/api`;
+
+    // Global Toast Notification Helper
+    function showToast(message, type = 'normal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      toast.innerHTML = `
+        <div style="font-weight:600; font-size: 0.85rem; flex: 1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="opacity: 0.6; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // CHECK SECURITY PARAMETERS ON ENTER
+    function enforceAdminAuthentication() {
+       const token = localStorage.getItem('token');
+       if (!token) {
+          showToast('Administrative authorization missing. Redirection active.', 'error');
+          setTimeout(() => window.location.href = 'login.html', 1500);
+          return;
+       }
+
+       fetch(`${API_BASE_URL}/auth/me`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+       })
+       .then(res => {
+          if (!res.ok) throw new Error();
+          return res.json();
+       })
+       .then(user => {
+          if (user.role !== 'admin') {
+             showToast('Permissions Check Failed: Administrative credential required.', 'error');
+             setTimeout(() => window.location.href = 'dashboard.html', 1500);
+             return;
+          }
+
+          // Populate Header Navs
+          document.getElementById('nav-auth-section').innerHTML = `
+             <span style="font-size: 0.8rem; color: var(--accent-gold); font-family: var(--font-mono); font-weight:700;"><i class="fa-solid fa-user-shield"></i> Hi, ${user.name.split(' ')[0]} (Admin)</span>
+             <a href="dashboard.html" class="btn btn-sm btn-secondary">Dashboard</a>
+             <button onclick="logout()" class="btn btn-sm" style="color:var(--accent-danger); font-size:0.75rem; padding:0 0.5rem;"><i class="fa-solid fa-power-off"></i></button>
+          `;
+
+          // Fire Dynamic admin loads
+          repopulateStatsAndMetrics();
+          fetchAdminUsersRegistry();
+          fetchAdminB2BPipeline();
+          fetchAndRenderModerationGradients();
+       })
+       .catch(() => {
+          localStorage.removeItem('token');
+          window.location.href = 'login.html';
+       });
+    }
+
+    function logout() {
+       localStorage.removeItem('token');
+       localStorage.removeItem('user');
+       window.location.href = 'index.html';
+    }
+
+    // SEC SWITCH PANELS TAB
+    function switchAdminTab(toggleName) {
+       const btns = [document.getElementById('btn-sec-users'), document.getElementById('btn-sec-b2b'), document.getElementById('btn-sec-lookbooks')];
+       btns.forEach(b => b.classList.remove('active'));
+
+       if (toggleName === 'users') {
+          document.getElementById('btn-sec-users').classList.add('active');
+          document.getElementById('pane-users').classList.add('active');
+          document.getElementById('pane-b2b').classList.remove('active');
+          document.getElementById('pane-lookbooks').classList.remove('active');
+       } else if (toggleName === 'b2b') {
+          document.getElementById('btn-sec-b2b').classList.add('active');
+          document.getElementById('pane-users').classList.remove('active');
+          document.getElementById('pane-b2b').classList.add('active');
+          document.getElementById('pane-lookbooks').classList.remove('active');
+       } else {
+          document.getElementById('btn-sec-lookbooks').classList.add('active');
+          document.getElementById('pane-users').classList.remove('active');
+          document.getElementById('pane-b2b').classList.remove('active');
+          document.getElementById('pane-lookbooks').classList.add('active');
+       }
+    }
+
+    // SYSTEM STATISTICS COMPILER
+    function repopulateStatsAndMetrics() {
+       const token = localStorage.getItem('token');
+       
+       // Load Users count
+       fetch(`${API_BASE_URL}/users/`, { headers:{ 'Authorization': `Bearer ${token}` }})
+       .then(res => res.json())
+       .then(users => {
+          document.getElementById('stat-total-users').innerText = users.length;
+          
+          // Estimate mock revenue: (paid members sum * $180) + (orders count * $450)
+          const paidNum = users.filter(u => u.membership_status === 'paid').length;
+          const basicPremiumNum = users.filter(u => u.membership_status === 'paid' && u.name.includes('Classic')).length;
+          
+          let revenue = (paidNum * 180);
+          document.getElementById('stat-estimated-revenue').innerText = `$${revenue.toLocaleString()}`;
+       });
+
+       // Load B2B orders count
+       fetch(`${API_BASE_URL}/b2b/orders/`, { headers:{ 'Authorization': `Bearer ${token}` }})
+       .then(res => res.json())
+       .then(orders => {
+          document.getElementById('stat-total-b2b').innerText = orders.length;
+       });
+
+       // Load lookbooks count
+       fetch(`${API_BASE_URL}/posts/`)
+       .then(res => res.json())
+       .then(posts => {
+          document.getElementById('stat-total-lookbooks').innerText = posts.length;
+       });
+    }
+
+    // LIST AND UPDATE SYSTEM USERS
+    function fetchAdminUsersRegistry() {
+       const token = localStorage.getItem('token');
+       const tbody = document.querySelector('#table-admin-users tbody');
+
+       fetch(`${API_BASE_URL}/users/`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+       })
+       .then(res => res.json())
+       .then(users => {
+          tbody.innerHTML = users.map(user => {
+             return `
+                <tr id="admin-user-row-${user.id}">
+                   <td>
+                      <div style="font-weight:600; color:var(--text-primary); font-size:0.95rem;">${user.name}</div>
+                      <span style="font-family:var(--font-mono); font-size:9px; color:var(--text-muted);">${user.id}</span>
+                   </td>
+                   <td>${user.email}</td>
+                   <td>
+                      <select onchange="updateUserOverride('${user.id}', 'role', this.value)" class="form-select" style="padding:0.3rem 1.5rem 0.3rem 0.6rem; font-size:11px; background-color:#161616;">
+                         <option value="user" ${user.role === 'user' ? 'selected' : ''}>Standard Designer</option>
+                         <option value="client" ${user.role === 'client' ? 'selected' : ''}>Business Client</option>
+                         <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Administrator</option>
+                      </select>
+                   </td>
+                   <td>
+                      <select onchange="updateUserOverride('${user.id}', 'membership_status', this.value)" class="form-select" style="padding:0.3rem 1.5rem 0.3rem 0.6rem; font-size:11px; background-color:#161616; color:${user.membership_status === 'paid' ? 'var(--accent-gold)' : 'var(--text-muted)'}">
+                         <option value="free" ${user.membership_status === 'free' ? 'selected' : ''}>Free Tier</option>
+                         <option value="paid" ${user.membership_status === 'paid' ? 'selected' : ''}>Paid Platinum</option>
+                      </select>
+                   </td>
+                   <td style="text-align: right;">
+                      <span class="badge ${user.membership_status === 'paid' ? 'badge-delivered' : 'badge-pending'}">${user.membership_status.toUpperCase()}</span>
+                   </td>
+                </tr>
+             `;
+          }).join('');
+       });
+    }
+
+    function updateUserOverride(userId, fieldPath, selectedValue) {
+       const token = localStorage.getItem('token');
+       const payload = {};
+       payload[fieldPath] = selectedValue;
+
+       fetch(`${API_BASE_URL}/users/${userId}`, {
+          method: 'PUT',
+          headers: {
+             'Content-Type': 'application/json',
+             'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+       })
+       .then(async res => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Override failed.');
+          return data;
+       })
+       .then(() => {
+          showToast(`Account ledger overridden: ${fieldPath} value set to ${selectedValue.toUpperCase()}`, 'success');
+          fetchAdminUsersRegistry();
+          repopulateStatsAndMetrics();
+       })
+       .catch(err => {
+          showToast(err.message, 'error');
+       });
+    }
+
+    // LIST AND CONTROL B2B PIPELINES
+    function fetchAdminB2BPipeline() {
+       const token = localStorage.getItem('token');
+       const tbody = document.querySelector('#table-admin-b2b tbody');
+
+       fetch(`${API_BASE_URL}/b2b/orders/`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+       })
+       .then(res => res.json())
+       .then(orders => {
+          if (!orders || orders.length === 0) {
+             tbody.innerHTML = `
+               <tr>
+                  <td colspan="5" style="text-align:center; color:var(--text-muted); padding:3rem 0;">No wholesale corporate apparel orders in pipeline queue.</td>
+               </tr>
+             `;
+             return;
+          }
+
+          tbody.innerHTML = orders.map(ord => {
+             let badgeClass = 'badge-pending';
+             if (ord.status === 'confirmed') badgeClass = 'badge-confirmed';
+             if (ord.status === 'in_production') badgeClass = 'badge-in-production';
+             if (ord.status === 'delivered') badgeClass = 'badge-delivered';
+
+             return `
+               <tr id="admin-b2b-row-${ord.id}">
+                  <td style="font-family:var(--font-mono); font-size:11px; color:var(--accent-gold); font-weight:600;">#${ord.id.slice(0,8).toUpperCase()}</td>
+                  <td>
+                     <div style="font-weight:600;">${ord.suit_color}</div>
+                     <div style="font-size:11px; color:var(--text-secondary);">${ord.print_design} • ${ord.embroidery_design}</div>
+                  </td>
+                  <td style="font-weight:700;">${ord.quantity} suits</td>
+                  <td><span class="badge ${badgeClass}">${ord.status.toUpperCase()}</span></td>
+                  <td style="text-align: right;">
+                     <select onchange="updateB2BOrderStatus('${ord.id}', this.value)" class="form-select" style="padding:0.35rem 1.5rem 0.35rem 0.6rem; font-size:11px; width: 140px; display:inline-block; background-color:#141414;">
+                        <option value="pending" ${ord.status === 'pending' ? 'selected' : ''}>Pending</option>
+                        <option value="confirmed" ${ord.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                        <option value="in_production" ${ord.status === 'in_production' ? 'selected' : ''}>In Production</option>
+                        <option value="delivered" ${ord.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                     </select>
+                  </td>
+               </tr>
+             `;
+          }).join('');
+       });
+    }
+
+    function updateB2BOrderStatus(orderId, chosenStatus) {
+       const token = localStorage.getItem('token');
+       
+       fetch(`${API_BASE_URL}/b2b/orders/${orderId}/status`, {
+          method: 'PUT',
+          headers: {
+             'Content-Type': 'application/json',
+             'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: chosenStatus })
+       })
+       .then(async res => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Phase transition failed.');
+          return data;
+       })
+       .then(() => {
+          showToast(`Wholesale batch production shifted to: ${chosenStatus.toUpperCase()}`, 'success');
+          fetchAdminB2BPipeline();
+          repopulateStatsAndMetrics();
+       })
+       .catch(err => {
+          showToast(err.message, 'error');
+       });
+    }
+
+    // LOOKBOOK PORTFOLIO COMMUNITY MODERATION
+    function fetchAndRenderModerationGradients() {
+       const grid = document.getElementById('admin-lookbooks-grid');
+       
+       fetch(`${API_BASE_URL}/posts/`)
+       .then(res => res.json())
+       .then(posts => {
+          if (posts.length === 0) {
+             grid.innerHTML = `
+               <div style="grid-column: 1 / -1; text-align:center; padding:3rem; background-color: var(--bg-surface); border:1px solid var(--border-color); border-radius:8px;">
+                  <p style="color:var(--text-muted); font-size:0.85rem; font-style:italic;">No live lookbooks published on the platform database.</p>
+               </div>
+             `;
+             return;
+          }
+
+          grid.innerHTML = posts.map(post => `
+             <div class="card" style="padding:1rem;" id="mod-post-card-${post.id}">
+                <div class="lookbook-image-wrapper" style="aspect-ratio:4/5; margin-bottom:0.75rem;">
+                   <img src="${post.image_url}" referrerPolicy="no-referrer">
+                </div>
+                <div style="font-family:var(--font-mono); font-size:9px; color:var(--text-muted); margin-bottom:0.25rem;">UID: ${post.id.slice(0,8)}...</div>
+                <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.4; flex:1; margin-bottom:1rem;">${post.caption}</p>
+                
+                <div style="text-align:right;">
+                   <button onclick="moderatePurgePost('${post.id}')" class="btn btn-danger btn-sm" style="font-size:10px; padding:0.3rem 0.8rem;"><i class="fa-solid fa-gavel" style="margin-right:0.3rem;"></i> Moderate Post</button>
+                </div>
+             </div>
+          `).join('');
+       });
+    }
+
+    function moderatePurgePost(postId) {
+       const token = localStorage.getItem('token');
+       if (confirm('Verify moderation order: wish to permanently delete and purge this lookbook collection from platform tables?')) {
+          fetch(`${API_BASE_URL}/posts/${postId}`, {
+             method: 'DELETE',
+             headers: { 'Authorization': `Bearer ${token}` }
+          })
+          .then(res => {
+             if (!res.ok) throw new Error('Deletion rejected.');
+             showToast('Lookbook piece moderated and permanently deleted.', 'success');
+             fetchAndRenderModerationGradients();
+             repopulateStatsAndMetrics();
+          })
+          .catch(err => {
+             showToast(err.message, 'error');
+          });
+       }
+    }
+
+    // SYSTEM FIRE
+    document.addEventListener('DOMContentLoaded', () => {
+       enforceAdminAuthentication();
+    });
+  </script>
+</body>
+</html>

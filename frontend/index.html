@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDrop — Where Designers Create, Connect & Sell</title>
+  <!-- Google Fonts & Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Toast Notification Wrapper -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="navbar">
+    <div class="logo-container">
+      <a href="index.html" class="logo-text">DesignDrop.</a>
+    </div>
+    
+    <nav class="nav-links" id="nav-menu">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="feed.html" class="nav-link">Feed</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="about.html" class="nav-link">About</a>
+    </nav>
+    
+    <div class="nav-auth" id="nav-auth-section">
+      <a href="login.html" class="btn btn-sm btn-secondary">Login</a>
+      <a href="login.html?tab=register" class="btn btn-sm btn-primary">Join Now</a>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="container">
+      <h5 class="hero-subtitle">Members-Only Fashion Atelier</h5>
+      <h1 class="hero-title">Where Designers <span>Create</span>, Connect &amp; <span>Sell</span>.</h1>
+      <p class="hero-description">An exclusive premium sanctuary for master couturiers, avant-garde tailors, and discerning clients to exchange garments, reviews, and corporate B2B orders.</p>
+      <div>
+        <a href="login.html" id="hero-cta" class="btn btn-primary">Join as a Designer</a>
+        <a href="about.html" class="btn btn-secondary">Our Story</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS SECTION -->
+  <section style="padding: var(--spacing-lg) 0; background-color: var(--bg-primary); border-b: 1px solid var(--border-color);">
+    <div class="container">
+      <h2 style="text-align: center; margin-bottom: 3rem; color: var(--accent-gold); font-size: 2rem;">How It Works</h2>
+      
+      <div class="grid-cols-1 grid-sm-2 grid-lg-3 gap-md">
+        <!-- Step 1 -->
+        <div class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+          <div style="font-size: 2.5rem; color: var(--accent-gold); margin-bottom: 1rem;"><i class="fa-solid fa-crown"></i></div>
+          <h3 style="margin-bottom: 0.75rem; font-size: 1.25rem;">1. Apply &amp; Join</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Register an account. Gain access to the feed, browse high-fashion designs, or purchase directly in our curated boutique. Upgrade to access premium features.</p>
+        </div>
+        
+        <!-- Step 2 -->
+        <div class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+          <div style="font-size: 2.5rem; color: var(--accent-gold); margin-bottom: 1rem;"><i class="fa-solid fa-camera"></i></div>
+          <h3 style="margin-bottom: 0.75rem; font-size: 1.25rem;">2. Post Collections</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Paid member designers gain full rights to publish high-resolution lookbook pages, receive developer or expert comments, and showcase luxury creations.</p>
+        </div>
+        
+        <!-- Step 3 -->
+        <div class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+          <div style="font-size: 2.5rem; color: var(--accent-gold); margin-bottom: 1rem;"><i class="fa-solid fa-seedling"></i></div>
+          <h3 style="margin-bottom: 0.75rem; font-size: 1.25rem;">3. Sell &amp; Scale</h3>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Sell standard items direct-to-consumer with custom inventory checkouts, or cater to wholesale buyers utilizing our custom B2B corporate suit pipeline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED DESIGNERS -->
+  <section style="padding: var(--spacing-lg) 0; background-color: #080808; border-b: 1px solid var(--border-color);">
+    <div class="container">
+      <h2 style="text-align: center; margin-bottom: 1rem; color: var(--accent-gold); font-size: 2rem;">Featured Designers</h2>
+      <p style="text-align: center; color: var(--text-secondary); max-width: 600px; margin: 0 auto 3rem auto; font-size: 0.95rem; font-weight: 300;">Discover brilliant couturiers defining contemporary bespoke fashion and premium apparel catalogs.</p>
+      
+      <div class="grid-cols-1 grid-sm-2 grid-lg-3 gap-md">
+        <!-- Designer 1 -->
+        <div class="card card-premium-tier" style="align-items: center; text-align: center; padding: 2.5rem 1.5rem;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent-gold); margin-bottom: 1rem; background-color: #333;">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" alt="Alessia Laurent" referrerPolicy="no-referrer">
+          </div>
+          <h3 style="margin-bottom: 0.25rem; font-size: 1.2rem;">Alessia Laurent</h3>
+          <p style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.15rem; color: var(--accent-gold); margin-bottom: 1rem;">Couture &amp; High Eveningwear</p>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">"Creating timeless silhouettes modeled in rich velvets, emerald silk robes, and custom brocades for international runways."</p>
+        </div>
+
+        <!-- Designer 2 -->
+        <div class="card card-premium-tier" style="align-items: center; text-align: center; padding: 2.5rem 1.5rem;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent-gold); margin-bottom: 1rem; background-color: #333;">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80" alt="Marcus Sterling" referrerPolicy="no-referrer">
+          </div>
+          <h3 style="margin-bottom: 0.25rem; font-size: 1.2rem;">Marcus Sterling</h3>
+          <p style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.15rem; color: var(--accent-gold); margin-bottom: 1rem;">Savile Row Minimalist</p>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">"Specializing in structured corporate suits, tailored woolen double-cuts, and premium bespoke B2B bulk apparel streams."</p>
+        </div>
+
+        <!-- Designer 3 -->
+        <div class="card card-premium-tier" style="align-items: center; text-align: center; padding: 2.5rem 1.5rem;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 2px solid var(--accent-gold); margin-bottom: 1rem; background-color: #333;">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80" alt="Kyoko Hashimoto" referrerPolicy="no-referrer">
+          </div>
+          <h3 style="margin-bottom: 0.25rem; font-size: 1.2rem;">Elena Moreau</h3>
+          <p style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.15rem; color: var(--accent-gold); margin-bottom: 1rem;">Eco-Conscious Pret-a-Porter</p>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">"Integrating organic linen threadings with high-performance activewear. Merging street styles with classic luxury silhouettes."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY DESIGN DROP -->
+  <section style="padding: var(--spacing-lg) 0; background-color: var(--bg-primary); border-b: 1px solid var(--border-color);">
+    <div class="container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; align-items: center;">
+      <div>
+        <h2 style="color: var(--accent-gold); font-size: 2rem; margin-bottom: 1.5rem;">Unrivaled Fashion Infrastructure</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.7; font-weight: 300;">DesignDrop bridges the vast gap between visual clothing showcases, standard boutique checkouts, and rigorous industrial client fabrication pipelines.</p>
+        
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem;">
+          <li style="display: flex; align-items: flex-start; gap: 0.75rem;">
+            <span style="color: var(--accent-gold); font-size: 1.1rem; margin-top: 0.1rem;"><i class="fa-solid fa-check"></i></span>
+            <div>
+              <strong style="color: var(--text-primary); display:block; font-size: 0.95rem;">Protected Looking Feed</strong>
+              <span style="color: var(--text-secondary); font-size: 0.85rem;">High-contrast designer boards featuring pinstripes, brocades, and modern trims, exclusively updateable by premium users.</span>
+            </div>
+          </li>
+          <li style="display: flex; align-items: flex-start; gap: 0.75rem;">
+            <span style="color: var(--accent-gold); font-size: 1.1rem; margin-top: 0.1rem;"><i class="fa-solid fa-check"></i></span>
+            <div>
+              <strong style="color: var(--text-primary); display:block; font-size: 0.95rem;">Dynamic B2B Mass-Production</strong>
+              <span style="color: var(--text-secondary); font-size: 0.85rem;">Integrated database rules enforcing rigorous minimum order constraints (10 units) and real-time order lifecycle tracking.</span>
+            </div>
+          </li>
+          <li style="display: flex; align-items: flex-start; gap: 0.75rem;">
+            <span style="color: var(--accent-gold); font-size: 1.1rem; margin-top: 0.1rem;"><i class="fa-solid fa-check"></i></span>
+            <div>
+              <strong style="color: var(--text-primary); display:block; font-size: 0.95rem;">True Database Security Routing</strong>
+              <span style="color: var(--text-secondary); font-size: 0.85rem;">Fully backed by standard PostgreSQL check triggers, JWT authentication headers, and multi-tenant scoping operations.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      
+      <!-- Visual Element -->
+      <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); padding: 2rem; border-radius: var(--radius-card); text-align: center; position: relative; overflow: hidden;">
+        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-gold); margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+          POSTGRESQL TRANSACTION SCHEMA
+        </div>
+        <div style="text-align: left; font-family: var(--font-mono); font-size: 0.72rem; color: #a2b0c1; line-height: 1.5; background: #070707; padding: 1.25rem; border-radius: 4px; overflow-x: auto; border: 1px solid rgba(255,255,255,0.03);">
+          <span style="color: #F85A66;">ALTER TABLE</span> posts <span style="color: #61afef;">ADD CONSTRAINT</span> check_premium_author <br>
+          <span style="color: #2A9D8F;">CHECK</span> (membershi_status = 'paid');<br><br>
+          <span style="color: #F85A66;">INSERT INTO</span> b2b_orders(id, suit_color, quantity)<br>
+          <span style="color: #61afef;">VALUES</span> (uuid_generate_v4(), 'Royal Velvet', 12);
+        </div>
+        <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 1rem;">
+          <span class="badge badge-pending">Pending = 10 Min</span>
+          <span class="badge badge-delivered">Delivered = Verified</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col" style="grid-column: span 2;">
+          <div class="footer-logo">DesignDrop.</div>
+          <p style="max-width: 320px; font-size: 0.8rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">Connecting premier clothing designers with luxury direct retail buyers and corporate manufacturing clients on an immutable, secure ledger platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Ecosystem</h4>
+          <a href="feed.html" class="footer-link">Social Feed</a>
+          <a href="shop.html" class="footer-link">Apparel Boutique</a>
+          <a href="about.html" class="footer-link">B2B Specifications</a>
+        </div>
+        <div class="footer-col">
+          <h4>Platform Hub</h4>
+          <a href="login.html" class="footer-link">Designer Join</a>
+          <a href="dashboard.html" class="footer-link">Membership Status</a>
+          <a href="admin.html" class="footer-link">Admin Operations</a>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <div>&copy; 2026 DesignDrop. All copyrights and design registries reserved.</div>
+        <div style="display: flex; gap: 1rem; font-family: var(--font-mono); font-size: 10px; color: var(--accent-gold);">
+          <span>ENV: Production</span>
+          <span>•</span>
+          <span>Database: Supabase Postgres</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    const BASE_URL = 'http://localhost:8000';
+
+    // Robust environment-agnostic Host resolver
+    const API_BASE_URL = window.location.host.includes('3000') 
+      ? `${window.location.protocol}//${window.location.host}/api` 
+      : `${BASE_URL}/api`;
+
+    // Global Toast Notification Helper
+    function showToast(message, type = 'normal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      toast.innerHTML = `
+        <div style="font-weight:600; font-size: 0.85rem; flex: 1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="opacity: 0.6; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // Dynamic Auth Navigation setup
+    function updateAuthNavBar() {
+      const token = localStorage.getItem('token');
+      const authSection = document.getElementById('nav-auth-section');
+      const heroCta = document.getElementById('hero-cta');
+
+      if (token) {
+        // Fetch current user details dynamically
+        fetch(`${API_BASE_URL}/auth/me`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        })
+        .then(res => {
+          if (!res.ok) throw new Error();
+          return res.json();
+        })
+        .then(user => {
+          // If authorized, show personal workspace controls
+          authSection.innerHTML = `
+            <span style="font-size: 0.8rem; color: var(--accent-gold); text-transform: uppercase; letter-spacing:0.05em; font-family: var(--font-mono); font-weight:700;">
+              Hi, ${user.name.split(' ')[0]}
+            </span>
+            <a href="dashboard.html" class="btn btn-sm btn-secondary">Dashboard</a>
+            ${user.role === 'admin' ? '<a href="admin.html" class="btn btn-sm btn-primary">Admin</a>' : ''}
+            <button onclick="logout()" class="btn btn-sm" style="color:var(--accent-danger); font-size:0.75rem; padding:0 0.5rem;"><i class="fa-solid fa-power-off"></i></button>
+          `;
+          
+          if (heroCta) {
+            heroCta.innerText = "Access My Dashboard";
+            heroCta.href = "dashboard.html";
+          }
+        })
+        .catch(() => {
+          // Stale token, wipe & keep standard visitor routes
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        });
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      showToast('Logged out of session. Access terminated.', 'success');
+      setTimeout(() => window.location.reload(), 800);
+    }
+
+    // Initialize Page Controls
+    document.addEventListener('DOMContentLoaded', () => {
+      updateAuthNavBar();
+    });
+  </script>
+</body>
+</html>

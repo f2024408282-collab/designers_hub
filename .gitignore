@@ -1,0 +1,25 @@
+# Node.js dependencies and build outputs
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Python virtual environments & bytecode caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+.env/
+.pytest_cache/
+
+# Cloud and sensitive configurations (CRITICAL: prevents publishing database credentials/API keys)
+.env*
+!.env.example
+*.local
+firebase-applet-config.json
+

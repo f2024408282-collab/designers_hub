@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDrop — Curator Boutique Shop</title>
+  <!-- Google Fonts & Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="navbar">
+    <div class="logo-container">
+      <a href="index.html" class="logo-text">DesignDrop.</a>
+    </div>
+    
+    <nav class="nav-links" id="nav-menu">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="feed.html" class="nav-link">Feed</a>
+      <a href="shop.html" class="nav-link active">Shop</a>
+      <a href="about.html" class="nav-link">About</a>
+    </nav>
+    
+    <div class="nav-auth" id="nav-auth-section">
+      <a href="login.html" class="btn btn-sm btn-secondary">Login</a>
+      <a href="login.html?tab=register" class="btn btn-sm btn-primary">Join Now</a>
+    </div>
+  </header>
+
+  <!-- SHOP MAIN VIEWPORT -->
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    
+    <!-- HEADER ROW -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; border-b: 1px solid var(--border-color); padding-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h5 style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent-gold); margin-bottom: 0.5rem;">Couture House Catalog</h5>
+        <h1 style="font-size: 2.5rem; font-weight: 400; margin: 0;">Designer <span>Boutique</span></h1>
+      </div>
+      
+      <!-- Only shown if user has active paid memberships -->
+      <div id="shop-action-container">
+        <button id="btn-trigger-listing" onclick="openListingModal()" class="btn btn-primary">
+          <i class="fa-solid fa-tag" style="margin-right:0.5rem;"></i> List Your Product
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTER BAR (Category dropdown & Search search input) -->
+    <div style="background-color: var(--bg-surface); padding: 1.25rem 1.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-card); margin-bottom: 3rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
+      
+      <div style="display:flex; flex-wrap:wrap; gap:1rem; flex:1; max-width:650px;">
+        <!-- Category Filter -->
+        <div style="min-width: 180px;">
+          <select id="filter-category" class="form-select" onchange="applyFiltersAndSearch()" style="padding: 0.6rem 2rem 0.6rem 1rem; background-color: var(--bg-primary); border-color: rgba(255,255,255,0.06);">
+            <option value="">All Categories</option>
+            <option value="Suits">Suits &amp; Blazers</option>
+            <option value="Coats">Coats &amp; Outerwear</option>
+            <option value="Dresses">Dresses &amp; Gowns</option>
+            <option value="Footwear">Premium Footwear</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+
+        <!-- Search input query -->
+        <div style="flex:1; min-width: 250px; position:relative;">
+          <input type="text" id="filter-search" class="form-control" placeholder="Search boutique by title or designer specification..." oninput="applyFiltersAndSearch()" style="padding: 0.6rem 1rem 0.6rem 2.25rem; background-color: var(--bg-primary); border-color: rgba(255,255,255,0.06);">
+          <span style="position:absolute; left:0.85rem; top: 0.7rem; opacity: 0.4; color: var(--accent-gold);"><i class="fa-solid fa-magnifying-glass" style="font-size:0.8rem;"></i></span>
+        </div>
+      </div>
+
+      <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">
+        SHOWING: <span id="items-shown-count" style="color:var(--accent-gold); font-weight:700;">0</span> BOUTIQUE ITEMS
+      </div>
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    <div class="grid-cols-1 grid-sm-2 grid-lg-3 gap-md" id="products-catalog-grid">
+      <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 0;" id="shop-loader">
+        <span class="loader-spinner" style="width:40px; height:40px; margin-bottom:1rem;"></span>
+        <p style="color:var(--text-secondary); font-size: 0.9rem; font-family: var(--font-mono)">Inspecting boutique garment racks...</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: LIST NEW PRODUCT OVERLAY -->
+  <div class="modal-overlay" id="modal-listing">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" style="margin: 0; font-family: var(--font-serif); font-size: 1.3rem;">Exhibit Product listing</h3>
+        <span class="modal-close" onclick="closeListingModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      
+      <form onsubmit="handleProductExhibit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="prod-title">Garment Apparel Title</label>
+            <input type="text" id="prod-title" class="form-control" placeholder="e.g. Silk Lapel Smoking Velvet Suit" required>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label" for="prod-category">Category Branch</label>
+              <select id="prod-category" class="form-select" required>
+                <option value="Suits">Suits &amp; Blazers</option>
+                <option value="Coats">Coats &amp; Outerwear</option>
+                <option value="Dresses">Dresses &amp; Gowns</option>
+                <option value="Footwear">Premium Footwear</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prod-price">Retail Price Tag ($USD)</label>
+              <input type="number" id="prod-price" class="form-control" placeholder="450.00" min="1" step="0.01" required>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label" for="prod-stock">Available Inventory Stock</label>
+              <input type="number" id="prod-stock" class="form-control" placeholder="15" min="0" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prod-image-url">Image Catalog URL (HTTPS)</label>
+              <input type="url" id="prod-image-url" class="form-control" placeholder="https://images.unsplash.com/photo-..." required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-description">Boutique Listing Specifications</label>
+            <textarea id="prod-description" class="form-textarea" placeholder="Detail the materials (twill, gold stitchings, organic linum), precise sizing indexes, and fitting properties..." required></textarea>
+          </div>
+        </div>
+        
+        <div style="padding:1.25rem 1.5rem; border-t: 1px solid rgba(255,255,255,0.05); text-align:right;">
+          <input type="button" class="btn btn-secondary" value="Discard" onclick="closeListingModal()" style="margin-right: 0.5rem;">
+          <button type="submit" class="btn btn-primary" id="btn-submit-listing">List In Boutique</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- MODAL: ORDER CHECKOUT TRANSACTION -->
+  <div class="modal-overlay" id="modal-buy-confirm">
+    <div class="modal-content" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="margin: 0; font-family: var(--font-serif); font-size: 1.2rem;">Apparel Checkout</h3>
+        <span class="modal-close" onclick="closeBuyModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      
+      <form onsubmit="handleCheckoutCommit(event)">
+        <div class="modal-body">
+          <div style="display:flex; gap:1rem; margin-bottom:1.5rem;">
+            <div style="width:80px; aspect-ratio:4/5; border-radius:4px; overflow:hidden; border:1px solid rgba(255,255,255,0.06); shrink:0;">
+              <img id="buy-prod-image" src="" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div>
+              <h4 id="buy-prod-title" style="font-size:1.1rem; margin-bottom:0.25rem;">Suite Name</h4>
+              <span id="buy-prod-price" style="font-family:var(--font-mono); font-size:0.9rem; color:var(--accent-gold); font-weight:700;">$0.00</span>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">Stock remaining: <span id="buy-prod-stock" style="color:var(--text-secondary)">0</span> units</p>
+            </div>
+          </div>
+
+          <!-- Quantity inputs -->
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label" for="buy-quantity">Select Checkout Quantity</label>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              <input type="number" id="buy-quantity" class="form-control" value="1" min="1" oninput="calculateTotalCheckoutPrice()" required>
+            </div>
+          </div>
+
+          <!-- Checkout Summary -->
+          <div style="background-color:rgba(0,0,0,0.4); padding:1rem; border-radius:4px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.8rem; color:var(--text-secondary); text-transform:uppercase; font-family:var(--font-sans); tracking:0.05em;">Calculated Total Price</span>
+            <span id="buy-checkout-total" style="font-family:var(--font-mono); font-size:1.2rem; color:var(--accent-gold); font-weight:700;">$0.00</span>
+          </div>
+        </div>
+
+        <div style="padding:1.25rem 1.5rem; border-t:1px solid rgba(255,255,255,0.05); text-align:right;">
+          <input type="button" class="btn btn-secondary btn-sm" value="Abort" onclick="closeBuyModal()" style="margin-right: 0.5rem;">
+          <button type="submit" class="btn btn-primary btn-sm" id="btn-commit-purchase">Confirm Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col" style="grid-column: span 2;">
+          <div class="footer-logo">DesignDrop.</div>
+          <p style="max-width: 320px; font-size: 0.8rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">Connecting premier clothing designers with luxury direct retail buyers and corporate manufacturing clients on an immutable, secure ledger platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Ecosystem</h4>
+          <a href="feed.html" class="footer-link">Social Feed</a>
+          <a href="shop.html" class="footer-link">Apparel Boutique</a>
+          <a href="about.html" class="footer-link">B2B Specifications</a>
+        </div>
+        <div class="footer-col">
+          <h4>Platform Hub</h4>
+          <a href="login.html" class="footer-link">Designer Join</a>
+          <a href="dashboard.html" class="footer-link">Membership Status</a>
+          <a href="admin.html" class="footer-link">Admin Operations</a>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <div>&copy; 2026 DesignDrop. All copyrights and design registries reserved.</div>
+        <div style="display: flex; gap: 1rem; font-family: var(--font-mono); font-size: 10px; color: var(--accent-gold);">
+          <span>ENV: Production</span>
+          <span>•</span>
+          <span>Database: Supabase Postgres</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    const BASE_URL = 'http://localhost:8000';
+
+    // Host resolver
+    const API_BASE_URL = window.location.host.includes('3000') 
+      ? `${window.location.protocol}//${window.location.host}/api` 
+      : `${BASE_URL}/api`;
+
+    let allProducts = [];
+    let hasPremiumPrivilege = false;
+    let currentUserProfile = null;
+
+    // Active buy item
+    let checkoutProduct = null;
+
+    // Toast Notification helper
+    function showToast(message, type = 'normal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      toast.innerHTML = `
+        <div style="font-weight:600; font-size: 0.85rem; flex: 1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="opacity: 0.6; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // MODAL STATE MANAGERS
+    function openListingModal() {
+      if (!localStorage.getItem('token')) {
+        showToast('Login required to list boutique products.', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1500);
+        return;
+      }
+      if (!hasPremiumPrivilege) {
+        showToast('Membership Lock: Only premium designers possess shop publication licensing.', 'error');
+        return;
+      }
+      document.getElementById('modal-listing').classList.add('active');
+    }
+
+    function closeListingModal() {
+      document.getElementById('modal-listing').classList.remove('active');
+    }
+
+    function openBuyModal(productId) {
+      if (!localStorage.getItem('token')) {
+        showToast('Access Blocked: Guest accounts must log in to submit boutique transactions.', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1500);
+        return;
+      }
+
+      checkoutProduct = allProducts.find(p => p.id === productId);
+      if (!checkoutProduct) return;
+
+      document.getElementById('buy-prod-image').src = checkoutProduct.image_url;
+      document.getElementById('buy-prod-title').innerText = checkoutProduct.title;
+      document.getElementById('buy-prod-price').innerText = `$${checkoutProduct.price.toFixed(2)}`;
+      document.getElementById('buy-prod-stock').innerText = checkoutProduct.stock;
+      
+      const qtyInput = document.getElementById('buy-quantity');
+      qtyInput.max = checkoutProduct.stock;
+      qtyInput.value = 1;
+
+      calculateTotalCheckoutPrice();
+      document.getElementById('modal-buy-confirm').classList.add('active');
+    }
+
+    function closeBuyModal() {
+      document.getElementById('modal-buy-confirm').classList.remove('active');
+      checkoutProduct = null;
+    }
+
+    function calculateTotalCheckoutPrice() {
+      if (!checkoutProduct) return;
+      const qty = parseInt(document.getElementById('buy-quantity').value) || 0;
+      const total = checkoutProduct.price * qty;
+      document.getElementById('buy-checkout-total').innerText = `$${total.toFixed(2)}`;
+    }
+
+    // NAV AND AUTH RESOLVERS
+    function resolveUserBoutiquePermissions() {
+      const token = localStorage.getItem('token');
+      const actionBlock = document.getElementById('shop-action-container');
+
+      if (!token) {
+        // Free visitors
+        actionBlock.innerHTML = `<span class="badge badge-pending" style="padding:0.5rem 1rem; border-radius:4px;"><i class="fa-solid fa-eye" style="margin-right:0.5rem;"></i> Visitor View</span>`;
+        return Promise.resolve();
+      }
+
+      return fetch(`${API_BASE_URL}/auth/me`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      .then(res => {
+         if (!res.ok) throw new Error();
+         return res.json();
+      })
+      .then(user => {
+         currentUserProfile = user;
+         if (user.membership_status === 'paid' || user.role === 'admin') {
+           hasPremiumPrivilege = true;
+           actionBlock.innerHTML = `
+              <button id="btn-trigger-listing" onclick="openListingModal()" class="btn btn-primary">
+                <i class="fa-solid fa-tag" style="margin-right:0.5rem;"></i> List Your Product
+              </button>
+           `;
+         } else {
+           hasPremiumPrivilege = false;
+           actionBlock.innerHTML = `
+             <div style="display:flex; align-items:center; gap:0.5rem;">
+               <span class="badge badge-pending"><i class="fa-solid fa-lock" style="margin-right:0.3rem;"></i> Free User</span>
+               <a href="dashboard.html" class="btn btn-sm btn-secondary" style="font-size:0.75rem;">Premium Post</a>
+             </div>
+           `;
+         }
+
+         // Update Header Nav
+         document.getElementById('nav-auth-section').innerHTML = `
+           <span style="font-size: 0.8rem; color: var(--accent-gold); font-family: var(--font-mono); font-weight:700;">
+             Hi, ${user.name.split(' ')[0]}
+           </span>
+           <a href="dashboard.html" class="btn btn-sm btn-secondary">Dashboard</a>
+           ${user.role === 'admin' ? '<a href="admin.html" class="btn btn-sm btn-primary">Admin</a>' : ''}
+           <button onclick="logout()" class="btn btn-sm" style="color:var(--accent-danger); font-size:0.75rem; padding:0 0.5rem;"><i class="fa-solid fa-power-off"></i></button>
+         `;
+      })
+      .catch(() => {
+         localStorage.removeItem('token');
+         localStorage.removeItem('user');
+         actionBlock.innerHTML = `<span class="badge badge-pending" style="padding:0.5rem 1rem; border-radius:4px;"><i class="fa-solid fa-eye" style="margin-right:0.5rem;"></i> Visitor View</span>`;
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.reload();
+    }
+
+    // LIST NEW PRODUCT IN BOUTIQUE
+    function handleProductExhibit(event) {
+      event.preventDefault();
+      const token = localStorage.getItem('token');
+      const title = document.getElementById('prod-title').value.trim();
+      const description = document.getElementById('prod-description').value.trim();
+      const price = parseFloat(document.getElementById('prod-price').value);
+      const category = document.getElementById('prod-category').value;
+      const stock = parseInt(document.getElementById('prod-stock').value);
+      const imageUrl = document.getElementById('prod-image-url').value.trim();
+      
+      const submitBtn = document.getElementById('btn-submit-listing');
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="loader-spinner" style="width:14px; height:14px; vertical-align:middle;"></span> Syncing inventory...`;
+
+      fetch(`${API_BASE_URL}/products/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ title, description, price, category, stock, image_url: imageUrl })
+      })
+      .then(async res => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Failed catalog listing creation.');
+          return data;
+      })
+      .then(() => {
+          showToast('Product registered and posted on boutique shelves!', 'success');
+          closeListingModal();
+          fetchBoutiqueInventory();
+          
+          // Clear inputs
+          document.getElementById('prod-title').value = '';
+          document.getElementById('prod-description').value = '';
+          document.getElementById('prod-price').value = '';
+          document.getElementById('prod-stock').value = '';
+          document.getElementById('prod-image-url').value = '';
+      })
+      .catch(err => {
+          showToast(err.message, 'error');
+      })
+      .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerText = 'List In Boutique';
+      });
+    }
+
+    // FETCH BOUTIQUE INVENTORY
+    function fetchBoutiqueInventory() {
+       const grid = document.getElementById('products-catalog-grid');
+       
+       fetch(`${API_BASE_URL}/products/`)
+       .then(res => res.json())
+       .then(products => {
+         allProducts = products;
+         applyFiltersAndSearch();
+       })
+       .catch(() => {
+          grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 0;">
+              <i class="fa-solid fa-triangle-exclamation" style="font-size: 2.5rem; color: var(--accent-danger); margin-bottom:1rem;"></i>
+              <h3 style="font-weight:400; color:var(--accent-danger);">Boutique Sync Failure</h3>
+              <p style="color: var(--text-secondary); font-size:0.85rem;">Verify the FastAPI backend is running at ${API_BASE_URL}</p>
+            </div>
+          `;
+       });
+    }
+
+    // DYNAMIC FILTERS ENGINE
+    function applyFiltersAndSearch() {
+       const categoryVal = document.getElementById('filter-category').value;
+       const searchVal = document.getElementById('filter-search').value.toLowerCase().trim();
+       const grid = document.getElementById('products-catalog-grid');
+
+       let filtered = [...allProducts];
+
+       // Sort category
+       if (categoryVal) {
+          filtered = filtered.filter(p => p.category.toLowerCase() === categoryVal.toLowerCase());
+       }
+
+       // Search by title or description details
+       if (searchVal) {
+          filtered = filtered.filter(p => p.title.toLowerCase().includes(searchVal) || p.description.toLowerCase().includes(searchVal));
+       }
+
+       document.getElementById('items-shown-count').innerText = filtered.length;
+
+       if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 0; background-color: var(--bg-surface); border-radius: 8px;">
+               <i class="fa-solid fa-shirt" style="font-size:2rem; color:var(--accent-gold); opacity:0.6; margin-bottom:1rem;"></i>
+               <h3 style="font-weight:400; font-size:1.15rem; margin-bottom:0.25rem;">No Matching Apparel Found</h3>
+               <p style="color:var(--text-secondary); font-size:0.8rem;">Adjust your filter categories or clear search queries to discover more garments.</p>
+            </div>
+          `;
+          return;
+       }
+
+       // Render Cards
+       grid.innerHTML = filtered.map(prod => {
+          const isSoldOut = prod.stock <= 0;
+          const priceBadge = `$${prod.price.toFixed(2)}`;
+          
+          return `
+             <div class="card" id="product-card-${prod.id}">
+                <div class="lookbook-image-wrapper" style="margin-bottom: 1rem; aspect-ratio:1/1;">
+                   <img src="${prod.image_url}" alt="${prod.title}" referrerPolicy="no-referrer">
+                   ${isSoldOut ? '<div style="position:absolute; top:12px; left:12px; background:var(--accent-danger); color:white; font-size:0.65rem; padding:0.25rem 0.5rem; font-weight:700; letter-spacing:0.05em; border-radius:2px;">SOLD OUT</div>' : ''}
+                   <div style="position:absolute; top:12px; right:12px; background:rgba(13,13,13,0.85); border:1px solid var(--accent-gold); color:var(--accent-gold); font-size:0.75rem; padding:0.25rem 0.6rem; font-weight:700; font-family:var(--font-mono); border-radius:2px;">
+                      ${priceBadge}
+                   </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.5rem; gap:11px;">
+                   <h3 style="font-size:1.15rem; font-family:var(--font-sans); color:var(--text-primary); font-weight:600; margin:0; line-height:1.3; font-family: var(--font-serif)">${prod.title}</h3>
+                   <span class="badge badge-confirmed" style="font-size:8px; font-weight:700; shrink:0;">${prod.category}</span>
+                </div>
+
+                <p style="color:var(--text-secondary); font-size:0.8rem; line-height:1.5; margin-bottom:1.5rem; flex:1;">
+                   ${prod.description}
+                </p>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; border-t:1px solid rgba(255,255,255,0.05); padding-top:1rem;">
+                   <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted)">
+                      STOCK: <span style="color:${isSoldOut ? 'var(--accent-danger)' : 'var(--accent-success)'}; font-weight:700;">${prod.stock} left</span>
+                   </div>
+                   
+                   <!-- Checkout Trigger -->
+                   ${isSoldOut 
+                     ? '<button class="btn btn-secondary btn-sm" disabled style="border-color:rgba(255,255,255,0.03); color:var(--text-muted)">Unavaliable</button>' 
+                     : `<button onclick="openBuyModal('${prod.id}')" class="btn btn-primary btn-sm"><i class="fa-solid fa-basket-shopping" style="margin-right:0.4rem;"></i> Buy Now</button>`
+                   }
+                </div>
+             </div>
+          `;
+       }).join('');
+    }
+
+    // CHECKOUT ORDER PROCESS SUBMIT
+    function handleCheckoutCommit(event) {
+       event.preventDefault();
+       const token = localStorage.getItem('token');
+       const qty = parseInt(document.getElementById('buy-quantity').value) || 1;
+       const commitBtn = document.getElementById('btn-commit-purchase');
+
+       if (!token) {
+          showToast('Login required to pay.', 'error');
+          return;
+       }
+
+       if (qty > checkoutProduct.stock) {
+          showToast(`Aborted: Requested ${qty} exceeds available ${checkoutProduct.stock} stock.`, 'error');
+          return;
+       }
+
+       commitBtn.disabled = true;
+       commitBtn.innerHTML = `<span class="loader-spinner" style="width:12px; height:12px; vertical-align:middle;"></span> Transacting...`;
+
+       fetch(`${API_BASE_URL}/products/${checkoutProduct.id}/buy`, {
+         method: 'POST',
+         headers: {
+           'Content-Type': 'application/json',
+           'Authorization': `Bearer ${token}`
+         },
+         body: JSON.stringify({ product_id: checkoutProduct.id, quantity: qty })
+       })
+       .then(async res => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Checkout order request was declined by server.');
+          return data;
+       })
+       .then(order => {
+          showToast(`Transaction approved! Invoice #${order.id.slice(0,8).toUpperCase()} paid successfully.`, 'success');
+          closeBuyModal();
+          fetchBoutiqueInventory();
+       })
+       .catch(err => {
+          showToast(err.message, 'error');
+       })
+       .finally(() => {
+          commitBtn.disabled = false;
+          commitBtn.innerText = 'Confirm Payment';
+       });
+    }
+
+    // INITIALIZING SYSTEM
+    document.addEventListener('DOMContentLoaded', () => {
+       resolveUserBoutiquePermissions()
+       .then(() => {
+          fetchBoutiqueInventory();
+       });
+    });
+  </script>
+</body>
+</html>

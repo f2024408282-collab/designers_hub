@@ -1,0 +1,6 @@
+{
+  "name": "DesignDrop Hub",
+  "description": "Developer architecture hub and interactive preview simulator for DesignDrop. Explores FastAPI project structures, Supabase PostgreSQL schema scripts, and includes a live role-based simulation of B2B suit order customization and designer social commerce portals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

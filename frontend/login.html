@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDrop — Login or Join Premium Atelier Hub</title>
+  <!-- Google Fonts & Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Custom layout for direct side-by-side splits */
+    .split-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: 100vh;
+    }
+    
+    @media (min-width: 900px) {
+      .split-container {
+        grid-template-columns: 45% 55%;
+      }
+    }
+    
+    .split-visual {
+      background-color: var(--bg-surface);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3rem;
+      border-right: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .split-visual::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0.08;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 15px,
+        var(--accent-gold) 15px,
+        var(--accent-gold) 16px
+      );
+      pointer-events: none;
+    }
+    
+    .split-form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      background-color: var(--bg-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="split-container">
+    
+    <!-- LEFT SIDE: BRAND VISUAL -->
+    <div class="split-visual">
+      <div>
+        <a href="index.html" class="logo-text" style="font-size: 2rem;">DesignDrop.</a>
+        <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-gold); uppercase; letter-spacing:0.2em; margin-top:0.4rem;">
+          EXCELLENCE • PRIVACY • COUTURE
+        </div>
+      </div>
+      
+      <div style="margin: 4rem 0;">
+        <p style="font-family: var(--font-serif); font-size: 2rem; font-style: italic; line-height: 1.4; color: var(--text-primary); margin-bottom: 1.5rem;">
+          "Style is a simple way of saying complicated things."
+        </p>
+        <span style="font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-gold);">
+          — Jean Cocteau
+        </span>
+      </div>
+      
+      <div style="font-size: 0.75rem; color: var(--text-muted); display:flex; justify-content:space-between; border-top:1px solid rgba(255,255,255,0.05); padding-top:1rem;">
+        <span>SYS CODE: ATELIER_V1</span>
+        <span>DATABASE: ONLINE</span>
+      </div>
+    </div>
+    
+    <!-- RIGHT SIDE: FORM PANEL -->
+    <div class="split-form-panel">
+      <div style="width: 100%; max-width: 420px;">
+        
+        <!-- Toggle Tabs -->
+        <div style="display: flex; gap: 1rem; border-b: 1px solid var(--border-color); margin-bottom: 2.5rem; padding-bottom: 0.5rem;">
+          <button id="tab-login" class="nav-link active" onclick="switchTab('login')" style="cursor: pointer; padding: 0.5rem 0; font-size: 1rem; font-family: var(--font-serif); text-transform: none; letter-spacing: normal;">
+            Login
+          </button>
+          <button id="tab-register" class="nav-link" onclick="switchTab('register')" style="cursor: pointer; padding: 0.5rem 0; font-size: 1rem; font-family: var(--font-serif); text-transform: none; letter-spacing: normal;">
+            Register Account
+          </button>
+        </div>
+
+        <!-- Inline Error Message Display -->
+        <div id="error-alert" style="display: none; background-color: rgba(230, 57, 70, 0.15); border: 1px solid var(--accent-danger); color: var(--accent-danger); padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.82rem; margin-bottom: 1.5rem;">
+          <i class="fa-solid fa-circle-exclamation" style="margin-right: 0.5rem;"></i>
+          <span id="error-text">Credentials check failed</span>
+        </div>
+
+        <!-- LOGIN FORM CONTAINER -->
+        <form id="form-login" onsubmit="handleLoginSubmit(event)">
+          <h2 style="font-weight: 400; margin-bottom: 0.5rem; font-size: 1.8rem;">Welcome Back</h2>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 2rem;">Access your dashboard lookbooks and custom B2B production lists.</p>
+          
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-control" placeholder="couturier@designdrop.com" required>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 2rem;">
+            <label class="form-label" for="login-password">Password</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+          </div>
+          
+          <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width: 100%;">
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <!-- REGISTER FORM CONTAINER (HIDDEN BY DEFAULT) -->
+        <form id="form-register" onsubmit="handleRegisterSubmit(event)" style="display: none;">
+          <h2 style="font-weight: 400; margin-bottom: 0.5rem; font-size: 1.8rem;">Apply for Access</h2>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem;">Begin displaying portfolio collections and conducting orders.</p>
+          
+          <div class="form-group">
+            <label class="form-label" for="register-name">Full Name or Label Name</label>
+            <input type="text" id="register-name" class="form-control" placeholder="e.g. Alessia Cavalli" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="register-email">Email Address</label>
+            <input type="email" id="register-email" class="form-control" placeholder="designer@studio.com" required>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 2rem;">
+            <label class="form-label" for="register-password">Password (min 6 characters)</label>
+            <input type="password" id="register-password" class="form-control" placeholder="••••••••" minlength="6" required>
+          </div>
+          
+          <button type="submit" id="btn-register-submit" class="btn btn-primary" style="width: 100%;">
+            <span>Apply Now</span>
+          </button>
+        </form>
+
+        <div style="margin-top: 2rem; text-align: center;">
+          <a href="index.html" style="font-size: 0.82rem; color: var(--text-muted);"><i class="fa-solid fa-arrow-left" style="margin-right:0.5rem;"></i> Back to Landing</a>
+        </div>
+        
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- RUNTIME CONTROLLER -->
+  <script>
+    const BASE_URL = 'http://localhost:8000';
+
+    // Host resolver
+    const API_BASE_URL = window.location.host.includes('3000') 
+      ? `${window.location.protocol}//${window.location.host}/api` 
+      : `${BASE_URL}/api`;
+
+    // Global Toast Notification Helper
+    function showToast(message, type = 'normal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      toast.innerHTML = `
+        <div style="font-weight:600; font-size: 0.85rem; flex: 1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="opacity: 0.6; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // Toggle Forms
+    function switchTab(mode) {
+      // Clear errors
+      const errAlert = document.getElementById('error-alert');
+      errAlert.style.display = 'none';
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const formLogin = document.getElementById('form-login');
+      const formRegister = document.getElementById('form-register');
+
+      if (mode === 'login') {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        formLogin.style.display = 'block';
+        formRegister.style.display = 'none';
+      } else {
+        tabLogin.classList.remove('active');
+        tabRegister.classList.add('active');
+        formLogin.style.display = 'none';
+        formRegister.style.display = 'block';
+      }
+    }
+
+    // HANDLE LOGIN SUBMIT
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const submitBtn = document.getElementById('btn-login-submit');
+      const errAlert = document.getElementById('error-alert');
+      const errText = document.getElementById('error-text');
+
+      // State UI Lock
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="loader-spinner" style="width:14px; height:14px; vertical-align:middle;"></span> Authenticating...`;
+      errAlert.style.display = 'none';
+
+      fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Failed login credential audit.');
+        }
+        return data;
+      })
+      .then(data => {
+        // Store JWT credentials
+        localStorage.setItem('token', data.access_token);
+        
+        // Let's resolve current profile roles before forwarding
+        return fetch(`${API_BASE_URL}/auth/me`, {
+          headers: { 'Authorization': `Bearer ${data.access_token}` }
+        });
+      })
+      .then(res => res.json())
+      .then(user => {
+        localStorage.setItem('user', JSON.stringify(user));
+        showToast('Atelier credentials verified. Proceeding...', 'success');
+        
+        setTimeout(() => {
+          // Check role: if admin, direct choice could be admin page, otherwise standard dashboard container
+          if (user.role === 'admin') {
+            window.location.href = 'admin.html';
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+        }, 1000);
+      })
+      .catch(err => {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Sign In';
+        errAlert.style.display = 'block';
+        errText.innerText = err.message;
+        showToast(err.message, 'error');
+      });
+    }
+
+    // HANDLE REGISTER SUBMIT
+    function handleRegisterSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('register-name').value.trim();
+      const email = document.getElementById('register-email').value.trim();
+      const password = document.getElementById('register-password').value;
+      const submitBtn = document.getElementById('btn-register-submit');
+      const errAlert = document.getElementById('error-alert');
+      const errText = document.getElementById('error-text');
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="loader-spinner" style="width:14px; height:14px; vertical-align:middle;"></span> Compiling record...`;
+      errAlert.style.display = 'none';
+
+      fetch(`${API_BASE_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Registration registration denied.');
+        }
+        return data;
+      })
+      .then(user => {
+         showToast('Couture profile created! Authenticating...', 'success');
+         
+         // Auto login on successful register
+         return fetch(`${API_BASE_URL}/auth/login`, {
+           method: 'POST',
+           headers: { 'Content-Type': 'application/json' },
+           body: JSON.stringify({ email, password })
+         });
+      })
+      .then(res => res.ok ? res.json() : Promise.reject(new Error('Auto-login sequence failed.')))
+      .then(data => {
+         localStorage.setItem('token', data.access_token);
+         return fetch(`${API_BASE_URL}/auth/me`, {
+           headers: { 'Authorization': `Bearer ${data.access_token}` }
+         });
+      })
+      .then(res => res.json())
+      .then(user => {
+         localStorage.setItem('user', JSON.stringify(user));
+         window.location.href = 'dashboard.html';
+      })
+      .catch(err => {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Apply Now';
+        errAlert.style.display = 'block';
+        errText.innerText = err.message;
+        showToast(err.message, 'error');
+      });
+    }
+
+    // Tab Router Check
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'register') {
+        switchTab('register');
+      } else {
+        switchTab('login');
+      }
+    });
+  </script>
+</body>
+</html>

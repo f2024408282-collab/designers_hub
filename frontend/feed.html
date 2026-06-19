@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDrop — Elite Lookbook Feed</title>
+  <!-- Google Fonts & Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="navbar">
+    <div class="logo-container">
+      <a href="index.html" class="logo-text">DesignDrop.</a>
+    </div>
+    
+    <nav class="nav-links" id="nav-menu">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="feed.html" class="nav-link active">Feed</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="about.html" class="nav-link">About</a>
+    </nav>
+    
+    <div class="nav-auth" id="nav-auth-section">
+      <a href="login.html" class="btn btn-sm btn-secondary">Login</a>
+      <a href="login.html?tab=register" class="btn btn-sm btn-primary">Join Now</a>
+    </div>
+  </header>
+
+  <!-- FEED CONTAINER CONTENT -->
+  <main class="container" style="padding-top: 3rem; padding-bottom: 5rem;">
+    
+    <!-- PAGE HEADER -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem; border-b: 1px solid var(--border-color); padding-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h5 style="font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent-gold); margin-bottom: 0.5rem;">Couture Social Circle</h5>
+        <h1 style="font-size: 2.5rem; font-weight: 400; margin: 0;">Designer <span>Feed</span></h1>
+      </div>
+      
+      <!-- Only shown/enabled if current_user status is paid designer. Fallback shows "Unlock Posting License" badge -->
+      <div id="post-action-container">
+        <button onclick="openNewPostModal()" class="btn btn-primary" id="btn-trigger-newpost">
+          <i class="fa-solid fa-plus" style="margin-right:0.5rem;"></i> Share Outfit Look
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN GRID CARDS -->
+    <div class="grid-cols-1 grid-sm-2 grid-lg-3 gap-md" id="feed-items-grid">
+      <!-- Dynamic cards loaded via fetch go here -->
+      <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 0;" id="feed-loader">
+        <span class="loader-spinner" style="width:40px; height:40px; margin-bottom:1rem;"></span>
+        <p style="color:var(--text-secondary); font-size: 0.9rem; font-family: var(--font-mono)">Weaving lookbook matrix threads...</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: SHARE OUTLOOK FORM -->
+  <div class="modal-overlay" id="modal-newpost">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" style="margin: 0; font-family: var(--font-serif); font-size: 1.3rem;">Publish New Masterpiece</h3>
+        <span class="modal-close" onclick="closeNewPostModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      
+      <form onsubmit="handlePostCreation(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="post-image-url">High-Res Apparel Image URL (HTTPS)</label>
+            <input type="url" id="post-image-url" class="form-control" placeholder="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" required>
+            <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.3rem;">Provide an image link. Tip: Use high-contrasting evening dresses, linen lines, or suit catalogs.</p>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="post-caption">Atelier Caption &amp; Story</label>
+            <textarea id="post-caption" class="form-textarea" placeholder="Describe the fabrics, weaves, silhouettes, colors, and creative thoughts behind this look..." required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="post-tags">Apparel Tags (Comma or Space-separated)</label>
+            <input type="text" id="post-tags" class="form-control" placeholder="velvet, autumn, couture, savilerow">
+          </div>
+        </div>
+        
+        <div style="padding: 1.25rem 1.5rem; border-t: 1px solid rgba(255,255,255,0.05); text-align: right; display: flex; gap: 1rem; justify-content: flex-end;">
+          <input type="button" class="btn btn-secondary" value="Discard" onclick="closeNewPostModal()">
+          <button type="submit" class="btn btn-primary" id="btn-post-submit">Publish Lookbook</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- MODAL: DETAILED POST HIGHLIGHT (COMMENTS VIEWER) -->
+  <div class="modal-overlay" id="modal-comments-viewer">
+    <div class="modal-content" style="max-width: 650px;">
+      <div class="modal-header" style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <h3 class="modal-title" style="margin: 0; font-family: var(--font-serif); font-size: 1.3rem;">Design Criticism &amp; Reviews</h3>
+        <span class="modal-close" onclick="closeCommentsModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      
+      <div class="modal-body" style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; max-height: 70vh; overflow-y: auto;">
+        
+        <!-- Post Main Visual Preview -->
+        <div style="display: flex; gap: 1rem; padding-bottom: 1rem; border-b: 1px solid rgba(255,255,255,0.05); align-items: flex-start;">
+          <div style="width: 120px; aspect-ratio: 4/5; overflow:hidden; border-radius:4px; shrink:0; border:1px solid rgba(255,255,255,0.08);">
+            <img src="" id="inspect-post-img" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div>
+            <div style="font-family:var(--font-serif); font-size: 1.1rem; color:var(--accent-gold); font-weight:700;" id="inspect-post-designer">Couturier</div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top:0.4rem; white-space:pre-line;" id="inspect-post-caption">Snippet caption text</p>
+          </div>
+        </div>
+
+        <!-- Comments Feed Listing -->
+        <div>
+          <h4 style="font-family: var(--font-sans); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.15em; color: var(--accent-gold); margin-bottom: 1rem;">Critique Log (<span id="inspect-comment-count">0</span>)</h4>
+          <div id="comments-container" style="display:flex; flex-direction:column; gap: 0.85rem; max-height: 250px; overflow-y:auto; padding-right:0.5rem;">
+            <!-- Render comments here dynamically -->
+          </div>
+        </div>
+
+        <!-- Add critique box -->
+        <form onsubmit="handleCommentSubmission(event)" id="form-critique-upload" style="border-t: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+          <label class="form-label">Post Your Design Review</label>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="text" id="new-critique-content" class="form-control" placeholder="Write a constructive critique on cuts, sewing techniques, fabric matches..." required>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-critique">Post</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col" style="grid-column: span 2;">
+          <div class="footer-logo">DesignDrop.</div>
+          <p style="max-width: 320px; font-size: 0.8rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">Connecting premier clothing designers with luxury direct retail buyers and corporate manufacturing clients on an immutable, secure ledger platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Ecosystem</h4>
+          <a href="feed.html" class="footer-link">Social Feed</a>
+          <a href="shop.html" class="footer-link">Apparel Boutique</a>
+          <a href="about.html" class="footer-link">B2B Specifications</a>
+        </div>
+        <div class="footer-col">
+          <h4>Platform Hub</h4>
+          <a href="login.html" class="footer-link">Designer Join</a>
+          <a href="dashboard.html" class="footer-link">Membership Status</a>
+          <a href="admin.html" class="footer-link">Admin Operations</a>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <div>&copy; 2026 DesignDrop. All copyrights and design registries reserved.</div>
+        <div style="display: flex; gap: 1rem; font-family: var(--font-mono); font-size: 10px; color: var(--accent-gold);">
+          <span>ENV: Production</span>
+          <span>•</span>
+          <span>Database: Supabase Postgres</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    const BASE_URL = 'http://localhost:8000';
+
+    // Host resolver
+    const API_BASE_URL = window.location.host.includes('3000') 
+      ? `${window.location.protocol}//${window.location.host}/api` 
+      : `${BASE_URL}/api`;
+
+    let hasPremiumPrivilege = false;
+    let currentUserProfile = null;
+    let activeInspectedPostId = null;
+
+    // Toast Helper
+    function showToast(message, type = 'normal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      toast.innerHTML = `
+        <div style="font-weight:600; font-size: 0.85rem; flex: 1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="opacity: 0.6; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // MODAL STATE MANAGEMENT
+    function openNewPostModal() {
+      if (!localStorage.getItem('token')) {
+        showToast('Authentication check failed. Please log in first.', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1500);
+        return;
+      }
+      if (!hasPremiumPrivilege) {
+        showToast('Exclusive Notice: Posting requires a paid active Designer subscription.', 'error');
+        return;
+      }
+      document.getElementById('modal-newpost').classList.add('active');
+    }
+    function closeNewPostModal() {
+      document.getElementById('modal-newpost').classList.remove('active');
+    }
+
+    function openCommentsModal(postId, imageUrl, designerName, caption) {
+      activeInspectedPostId = postId;
+      document.getElementById('inspect-post-img').src = imageUrl;
+      document.getElementById('inspect-post-designer').innerText = `Posted by ${designerName}`;
+      document.getElementById('inspect-post-caption').innerText = caption;
+      
+      const commentsContainer = document.getElementById('comments-container');
+      commentsContainer.innerHTML = `<span class="loader-spinner" style="width:14px; height:14px; display:block; margin: 1rem auto;"></span>`;
+      
+      document.getElementById('modal-comments-viewer').classList.add('active');
+      
+      // Fetch full post detail with comment logs
+      fetch(`${API_BASE_URL}/posts/${postId}`)
+      .then(res => res.json())
+      .then(fullPost => {
+        document.getElementById('inspect-comment-count').innerText = fullPost.comments ? fullPost.comments.length : 0;
+        
+        if (!fullPost.comments || fullPost.comments.length === 0) {
+          commentsContainer.innerHTML = `<p style="font-size:0.8rem; color: var(--text-muted); font-style:italic; padding:1rem 0; text-align:center;">No critiques submitted yet. Be the first couturier to review!</p>`;
+        } else {
+          // Resolve users iteratively or display their names
+          commentsContainer.innerHTML = fullPost.comments.map(comment => `
+            <div style="background-color:rgba(255,255,255,0.02); padding:0.75rem; border:1px solid rgba(255,255,255,0.03); border-radius:4px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
+                <span style="font-size:0.75rem; font-weight:700; color:var(--accent-gold); font-family: var(--font-mono)">User Reviewer</span>
+                <span style="font-size:0.65rem; color:var(--text-muted);">${new Date(comment.created_at).toLocaleDateString()}</span>
+              </div>
+              <p style="font-size:0.8rem; color:var(--text-secondary);">${comment.content}</p>
+            </div>
+          `).join('');
+        }
+      })
+      .catch(() => {
+        commentsContainer.innerHTML = `<p style="color:var(--accent-danger); font-size:0.8rem;">Failure loading critique records.</p>`;
+      });
+    }
+
+    function closeCommentsModal() {
+      document.getElementById('modal-comments-viewer').classList.remove('active');
+      activeInspectedPostId = null;
+    }
+
+    // AUTH NAV DYNAMICS
+    function executeAuthValidation() {
+      const token = localStorage.getItem('token');
+      const actionBlock = document.getElementById('post-action-container');
+
+      if (!token) {
+        // Free unregistered user: Show premium badge
+        actionBlock.innerHTML = `<span class="badge badge-pending" style="padding:0.5rem 1rem; border-radius:4px;"><i class="fa-solid fa-lock" style="margin-right:0.5rem;"></i> Free Visitor Portal</span>`;
+        return Promise.resolve();
+      }
+
+      return fetch(`${API_BASE_URL}/auth/me`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      .then(res => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then(user => {
+        currentUserProfile = user;
+        // Verify membership privileges
+        if (user.membership_status === 'paid' || user.role === 'admin') {
+          hasPremiumPrivilege = true;
+          actionBlock.innerHTML = `
+            <button onclick="openNewPostModal()" class="btn btn-primary" id="btn-trigger-newpost">
+              <i class="fa-solid fa-plus" style="margin-right:0.5rem;"></i> Share Outfit Look
+            </button>
+          `;
+        } else {
+          hasPremiumPrivilege = false;
+          actionBlock.innerHTML = `
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <span class="badge badge-pending" style="padding:0.5rem 0.75rem; border-radius:4px;"><i class="fa-solid fa-lock" style="margin-right:0.5rem;"></i> Free Designer Tier</span>
+              <a href="dashboard.html" class="btn btn-sm btn-secondary">Upgrade to Post</a>
+            </div>
+          `;
+        }
+
+        // Apply Nav Changes
+        document.getElementById('nav-auth-section').innerHTML = `
+          <span style="font-size: 0.8rem; color: var(--accent-gold); font-family: var(--font-mono); font-weight:700;">
+            Hi, ${user.name.split(' ')[0]}
+          </span>
+          <a href="dashboard.html" class="btn btn-sm btn-secondary">Dashboard</a>
+          ${user.role === 'admin' ? '<a href="admin.html" class="btn btn-sm btn-primary">Admin</a>' : ''}
+          <button onclick="logout()" class="btn btn-sm" style="color:var(--accent-danger); font-size:0.75rem; padding:0 0.5rem;"><i class="fa-solid fa-power-off"></i></button>
+        `;
+      })
+      .catch(() => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        actionBlock.innerHTML = `<span class="badge badge-pending" style="padding:0.5rem 1rem; border-radius:4px;"><i class="fa-solid fa-lock" style="margin-right:0.5rem;"></i> Free Visitor Portal</span>`;
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.reload();
+    }
+
+    // FETCH FEED COLLECTION
+    function fetchAndRenderFeed() {
+      const grid = document.getElementById('feed-items-grid');
+      
+      fetch(`${API_BASE_URL}/posts/`)
+      .then(res => res.json())
+      .then(posts => {
+        if (posts.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 0; background-color: var(--bg-surface); border-radius: 8px; border: 1px solid var(--border-color)">
+              <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; color: var(--accent-gold); margin-bottom:1rem;"></i>
+              <h3 style="font-weight:400; margin-bottom:0.5rem;">No Designs Shared Yet</h3>
+              <p style="color: var(--text-secondary); font-size:0.85rem; max-width:400px; margin:0 auto;">Be the very first model artisan to share a beautiful lookbook on DesignDrop!</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Output post cards
+        grid.innerHTML = posts.map(post => {
+          const formattedTags = post.tags && post.tags.length > 0
+            ? post.tags.map(t => `<span style="font-family:var(--font-mono); font-size:9px; color:var(--accent-gold); background:rgba(200,169,126,0.08); padding:0.2rem 0.5rem; border:1px solid rgba(200,169,126,0.15)">#${t}</span>`).join(' ')
+            : '';
+
+          return `
+            <div class="card" id="post-card-${post.id}">
+              <div class="lookbook-image-wrapper" style="margin-bottom: 1rem;">
+                <img src="${post.image_url}" alt="Lookbook design" referrerPolicy="no-referrer">
+              </div>
+
+              <!-- Designer Row -->
+              <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom: 0.75rem;">
+                <div style="width:30px; height:30px; border-radius:50%; background-color:#333; display:flex; align-items:center; justify-content:center; border:1px solid var(--accent-gold); overflow:hidden;">
+                  <i class="fa-solid fa-user-tie" style="font-size:0.8rem; color:var(--accent-gold)"></i>
+                </div>
+                <div>
+                  <h4 style="font-size:0.95rem; font-family: var(--font-sans); font-weight:600; margin:0; color:var(--text-primary);">Couturier Label</h4>
+                  <span style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted);">${new Date(post.created_at).toLocaleDateString()}</span>
+                </div>
+              </div>
+
+              <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem; line-height:1.5; flex: 1;">
+                ${post.caption}
+              </p>
+
+              <!-- Tags container -->
+              <div style="display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 1.25rem;">
+                ${formattedTags}
+              </div>
+
+              <!-- Interaction Buttons row -->
+              <div style="display: flex; justify-content: space-between; border-t: 1px solid rgba(255,255,255,0.05); padding-top: 1rem; align-items:center;">
+                <!-- Like trigger -->
+                <button onclick="togglePostLike('${post.id}')" class="btn btn-secondary btn-sm" id="btn-like-${post.id}" style="border:none; padding:0.3rem 0.6rem; color: var(--text-secondary);">
+                  <i class="fa-solid fa-heart" id="like-icon-${post.id}" style="margin-right:0.4rem; color: rgba(255,255,255,0.2)"></i> 
+                  <span id="like-count-${post.id}">${post.likes_count}</span>
+                </button>
+
+                <!-- Comment trigger -->
+                <button onclick="openCommentsModal('${post.id}', '${post.image_url}', 'Atelier Master', \`${post.caption.replace(/"/g, '&quot;')}\`)" class="btn btn-secondary btn-sm" style="border:none; padding:0.3rem 0.6rem; color: var(--accent-gold)">
+                  <i class="fa-solid fa-comments" style="margin-right:0.4rem;"></i> Review Critique
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      })
+      .catch(err => {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 0;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 2.5rem; color: var(--accent-danger); margin-bottom:1rem;"></i>
+            <h3 style="font-weight:400; color:var(--accent-danger);">Feed Sync Failure</h3>
+            <p style="color: var(--text-secondary); font-size:0.85rem;">Verify the FastAPI backend is running at ${API_BASE_URL}</p>
+          </div>
+        `;
+      });
+    }
+
+    // HANDLER FOR NEW PORTFOLIO POST CREATION
+    function handlePostCreation(event) {
+      event.preventDefault();
+      const token = localStorage.getItem('token');
+      const imageUrl = document.getElementById('post-image-url').value.trim();
+      const caption = document.getElementById('post-caption').value.trim();
+      const rawTags = document.getElementById('post-tags').value;
+      const submitBtn = document.getElementById('btn-post-submit');
+
+      // Process tags array
+      const tagsArray = rawTags.split(/[ ,]+/).map(t => t.trim().replace(/^#/, '')).filter(t => t.length > 0);
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="loader-spinner" style="width:14px; height:14px; vertical-align:middle;"></span> Spooling Lookbook...`;
+
+      fetch(`${API_BASE_URL}/posts/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ image_url: imageUrl, caption, tags: tagsArray })
+      })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Posting transaction blocked from database.');
+        }
+        return data;
+      })
+      .then(() => {
+        showToast('Lookbook page uploaded successfully!', 'success');
+        closeNewPostModal();
+        fetchAndRenderFeed();
+        
+        // Reset inputs
+        document.getElementById('post-image-url').value = '';
+        document.getElementById('post-caption').value = '';
+        document.getElementById('post-tags').value = '';
+      })
+      .catch(err => {
+        showToast(err.message, 'error');
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Publish Lookbook';
+      });
+    }
+
+    // TOGGLE LIKE TRIGGERS
+    function togglePostLike(postId) {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showToast('Identification required to like garments.', 'error');
+        return;
+      }
+
+      fetch(`${API_BASE_URL}/posts/${postId}/like`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      .then(res => res.json())
+      .then(result => {
+        const icon = document.getElementById(`like-icon-${postId}`);
+        const count = document.getElementById(`like-count-${postId}`);
+        
+        count.innerText = result.likes_count;
+        if (result.starred) {
+          icon.style.color = 'var(--accent-gold)';
+          showToast('Added outfit to your starred collection.', 'success');
+        } else {
+          icon.style.color = 'rgba(255,255,255,0.2)';
+          showToast('Starred flag removed from lookbook.', 'normal');
+        }
+      })
+      .catch(() => {
+        showToast('Action failed. Double likes toggles aren’t synchronized.', 'error');
+      });
+    }
+
+    // POST COMMENT/CRITIQUE
+    function handleCommentSubmission(event) {
+      event.preventDefault();
+      const token = localStorage.getItem('token');
+      const content = document.getElementById('new-critique-content').value.trim();
+      const submitBtn = document.getElementById('btn-submit-critique');
+
+      if (!token) {
+        showToast('Authentication check failed. Log in to write design reviews.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Posting';
+
+      fetch(`${API_BASE_URL}/posts/${activeInspectedPostId}/comment`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ content })
+      })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Critique rejected.');
+        return data;
+      })
+      .then(comment => {
+        showToast('Design critique logged successfully.', 'success');
+        document.getElementById('new-critique-content').value = '';
+        
+        // Reload comments modal details
+        openCommentsModal(activeInspectedPostId, document.getElementById('inspect-post-img').src, 'Atelier Master', document.getElementById('inspect-post-caption').innerText);
+      })
+      .catch(err => {
+        showToast(err.message, 'error');
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Post';
+      });
+    }
+
+    // INITIAL LOADING SEQUENCE
+    document.addEventListener('DOMContentLoaded', () => {
+      executeAuthValidation()
+      .then(() => {
+        fetchAndRenderFeed();
+      });
+    });
+  </script>
+</body>
+</html>

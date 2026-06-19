@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignDrop — Personal Workspace Atelier</title>
+  <!-- Google Fonts & Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Tab active panel logic */
+    .dashboard-panel {
+      display: none;
+    }
+    .dashboard-panel.active {
+      display: block;
+    }
+    
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      border-radius: var(--radius-button);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      border: 1px solid transparent;
+      margin-bottom: 0.25rem;
+    }
+
+    .sidebar-item:hover {
+      background-color: rgba(255, 255, 255, 0.02);
+      color: var(--text-primary);
+    }
+
+    .sidebar-item.active {
+      background-color: rgba(200, 169, 126, 0.08);
+      border-color: rgba(200, 169, 126, 0.2);
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body style="background-color: #080808;">
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="navbar" style="position: relative;">
+    <div class="logo-container">
+      <a href="index.html" class="logo-text">DesignDrop.</a>
+    </div>
+    
+    <nav class="nav-links" id="nav-menu">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="feed.html" class="nav-link">Feed</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="about.html" class="nav-link">About</a>
+    </nav>
+    
+    <div class="nav-auth" id="nav-auth-section">
+      <!-- Loaded dynamically via checkAuthOrRedirect() -->
+    </div>
+  </header>
+
+  <!-- DASHBOARD WRAPPER -->
+  <div class="layout-dashboard">
+    
+    <!-- SIDEBAR NAVIGATION PANEL -->
+    <aside style="background-color: var(--bg-surface); border-right: 1px solid var(--border-color); padding: 2rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+      
+      <div>
+        <!-- Minimist User Header inside sidebar -->
+        <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items:center; gap:0.75rem;">
+          <div style="width:40px; height:40px; border-radius:50%; background-color:#262626; border:1px solid var(--accent-gold); display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-crown" style="color:var(--accent-gold); font-size:1rem;"></i>
+          </div>
+          <div>
+            <span style="font-family: var(--font-serif); font-size: 1rem; display:block; color: var(--text-primary);" id="sidebar-user-name">Loading Profile</span>
+            <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent-gold); uppercase;" id="sidebar-user-role">Designer</span>
+          </div>
+        </div>
+
+        <!-- Sidebar selectors -->
+        <nav style="display: flex; flex-direction: column;">
+          <div class="sidebar-item active" onclick="switchDashboardTab('tab-profile')" id="btn-tab-profile">
+            <i class="fa-solid fa-user-circle"></i> Profile &amp; Settings
+          </div>
+          <div class="sidebar-item" onclick="switchDashboardTab('tab-membership')" id="btn-tab-membership">
+            <i class="fa-solid fa-star"></i> Membership Access
+          </div>
+          <div class="sidebar-item" onclick="switchDashboardTab('tab-b2b')" id="btn-tab-b2b">
+            <i class="fa-solid fa-industry"></i> B2B Wholesale Suit
+          </div>
+          <div class="sidebar-item" onclick="switchDashboardTab('tab-posts')" id="btn-tab-posts">
+            <i class="fa-solid fa-images"></i> My Lookbook Posts
+          </div>
+          <div class="sidebar-item" onclick="switchDashboardTab('tab-products')" id="btn-tab-products">
+            <i class="fa-solid fa-box-open"></i> My Boutique Listings
+          </div>
+        </nav>
+      </div>
+
+      <!-- Footer action inside Sidebar -->
+      <div>
+        <button onclick="logout()" class="btn btn-secondary btn-sm" style="width: 100%; border-color: rgba(230,57,70,0.15); color: var(--accent-danger)">
+          <i class="fa-solid fa-right-from-bracket" style="margin-right: 0.5rem"></i> Terminate Session
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- CONTENT FRAME -->
+    <main style="padding: 3rem 2.5rem; overflow-y: auto;">
+      
+      <!-- ==========================================
+           TAB 1: PROFILE & PERSONAL SETTINGS
+           ========================================== -->
+      <section class="dashboard-panel active" id="panel-profile">
+        <h2 style="font-size: 1.8rem; font-weight: 400; color: var(--accent-gold); margin-bottom: 0.5rem; font-family: var(--font-serif)">Atelier Coordinates</h2>
+        <p style="color:var(--text-secondary); font-size: 0.85rem; margin-bottom: 2rem; padding-bottom: 1rem; border-b: 1px solid rgba(255,255,255,0.04)">Configure your personal designer identities, verify database identifiers, and keep record coordinates updated.</p>
+
+        <div style="display:grid; grid-template-columns: 1fr; gap: 2rem;">
+          
+          <!-- Identity Card -->
+          <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding:2rem; display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <div>
+              <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); uppercase; display:block; margin-bottom: 0.25rem;">ACCOUNT UNIQUE UUID</span>
+              <span style="font-family: var(--font-mono); font-size: 0.82rem;" id="prof-raw-id">00000000-0000...</span>
+            </div>
+            <div>
+              <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); uppercase; display:block; margin-bottom: 0.25rem;">CONTACT EMAIL ADDRESS</span>
+              <span style="font-size: 0.9rem;" id="prof-raw-email">couturier@designdrop.com</span>
+            </div>
+            <div>
+              <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); uppercase; display:block; margin-bottom: 0.25rem;">PLATFORM ROLE LEVEL</span>
+              <span class="badge badge-confirmed" style="background-color: rgba(200, 169, 126, 0.15); color: var(--accent-gold); border-color: rgba(200, 169, 126, 0.35); font-family:var(--font-mono); text-transform:uppercase;" id="prof-raw-role">DESIGNER</span>
+            </div>
+            <div>
+              <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); uppercase; display:block; margin-bottom: 0.25rem;">MEMBER PAY STATUS</span>
+              <span class="badge badge-pending" id="prof-raw-membership" style="font-family: var(--font-mono)">FREE TIER</span>
+            </div>
+          </div>
+
+          <!-- Update Form (Calls PUT /users/{id}) -->
+          <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding:2rem;">
+            <h3 style="font-family: var(--font-sans); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--accent-gold); margin-bottom: 1.5rem; display:flex; align-items:center; gap:0.5rem;"><i class="fa-solid fa-pen-nib"></i> Modify Atelier Ledger</h3>
+            
+            <form onsubmit="handleProfileLedgerUpdate(event)">
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+                <div class="form-group">
+                  <label class="form-label" for="up-name">Display Name / Company name</label>
+                  <input type="text" id="up-name" class="form-control" placeholder="Alessia Laurent" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="up-email">Email Address</label>
+                  <input type="email" id="up-email" class="form-control" placeholder="designer@studio.com" required>
+                </div>
+              </div>
+              <div style="text-align: right; margin-top: 1rem;">
+                <button type="submit" id="btn-update-profile" class="btn btn-primary btn-sm">Update Coordinates</button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 2: MEMBERSHIP & BILLING UPGRADES
+           ========================================== -->
+      <section class="dashboard-panel" id="panel-membership">
+        <h2 style="font-size: 1.8rem; font-weight: 400; color: var(--accent-gold); margin-bottom: 0.5rem; font-family: var(--font-serif)">Membership Privileges</h2>
+        <p style="color:var(--text-secondary); font-size: 0.85rem; margin-bottom: 2rem; padding-bottom: 1rem; border-b: 1px solid rgba(255,255,255,0.04)">Upgrade to Paid status on a rolling 30-day billing ledger to unlock custom lookbook uploads and boutique publishing slots.</p>
+
+        <div style="display:grid; grid-template-columns: 1fr; gap: 2.5rem;">
+          
+          <!-- Current subscription diagnostic -->
+          <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); padding: 2rem; border-radius: var(--radius-card); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap: 1.5rem;">
+            <div>
+              <h3 style="font-family: var(--font-sans); text-transform: uppercase; font-size: 0.72rem; letter-spacing:0.15em; color: var(--text-muted); margin-bottom: 0.5rem;">ACTIVE SUBSCRIPTION</h3>
+              <div style="font-family: var(--font-serif); font-size: 1.8rem; color: var(--accent-gold); font-weight:600;" id="mem-current-plan">Free Visitor Tier</div>
+              <p style="color: var(--text-secondary); font-size: 0.82rem; margin-top: 0.25rem;">Expires/Renews: <span id="mem-expiry-date" style="color: var(--text-primary)">N/A (Lapsed)</span></p>
+            </div>
+            
+            <div id="mem-status-badge">
+              <span class="badge badge-pending" style="padding: 0.5rem 1.25rem; font-size:0.75rem;">FREE READ-ONLY ACCESS</span>
+            </div>
+          </div>
+
+          <!-- Interactive upgrade tiers -->
+          <div id="upgrade-tiers-wrapper">
+             <h3 style="text-align: center; color: var(--accent-gold); margin-bottom: 2rem; font-size: 1.4rem; font-family: var(--font-serif);">Premium Designer Subscription Plan</h3>
+             
+             <div class="grid-cols-1 grid-sm-2" style="max-width: 800px; margin: 0 auto; gap:2rem;">
+               
+               <!-- Plan 1 -->
+               <div class="card card-premium-tier" style="padding:2.5rem 2rem; text-align:center;">
+                 <h4 style="font-size: 1.3rem; margin-bottom: 0.25rem;">Prêt-à-Porter License</h4>
+                 <div style="font-family: var(--font-mono); font-size: 2rem; color: var(--accent-gold); font-weight:700; margin:1rem 0;">
+                   $85 <span style="font-size: 0.8rem; color:var(--text-secondary); font-weight:400;">/ mo</span>
+                 </div>
+                 <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom: 2rem; line-height: 1.6;">Grants basic portfolio lookbook listing rights, review comment privileges, and shop list capacity.</p>
+                 <button onclick="handleMembershipUpgrade('Pret-a-Porter Classic')" class="btn btn-primary" style="width: 100%;">Activate License</button>
+               </div>
+
+               <!-- Plan 2 -->
+               <div class="card card-premium-tier" style="padding:2.5rem 2rem; text-align:center; border: 2px solid var(--accent-gold);">
+                 <h4 style="font-size: 1.3rem; margin-bottom: 0.25rem;">Haute Couture Circle</h4>
+                 <div style="font-family: var(--font-mono); font-size: 2rem; color: var(--accent-gold); font-weight:700; margin:1rem 0;">
+                   $180 <span style="font-size: 0.8rem; color:var(--text-secondary); font-weight:400;">/ mo</span>
+                 </div>
+                 <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom: 2rem; line-height: 1.6;">Unlocks priority boutique display slots, premium golden background highlights, and dedicated B2B manufacturing assistance.</p>
+                 <button onclick="handleMembershipUpgrade('Haute Couture Club')" class="btn btn-primary" style="width: 100%;">Upgrade to Circle</button>
+               </div>
+
+             </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 3: B2B FACTORY SUIT CONFIGURATOR
+           ========================================== -->
+      <section class="dashboard-panel" id="panel-b2b">
+        <h2 style="font-size: 1.8rem; font-weight: 400; color: var(--accent-gold); margin-bottom: 0.5rem; font-family: var(--font-serif)">B2B Customs Manufacturing</h2>
+        <p style="color:var(--text-secondary); font-size: 0.85rem; margin-bottom: 2rem; padding-bottom: 1rem; border-b: 1px solid rgba(255,255,255,0.04)">Design a bulk, customized corporate suit batch. Strict database rules enforce a <strong>10-unit minimum quantity commitment</strong>.</p>
+
+        <div style="display:grid; grid-template-columns: 1fr; gap: 2.5rem;">
+          
+          <div style="display:grid; grid-template-columns: 1fr; gap: 2rem;">
+            
+            <!-- Interactive Configurator Form -->
+            <div style="background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding:2rem;">
+              <h3 style="font-family: var(--font-sans); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--accent-gold); margin-bottom: 1.5rem; display:flex; align-items:center; gap:0.5rem;"><i class="fa-solid fa-compass-drafting"></i> Design Bespoke Suite Patch</h3>
+              
+              <form onsubmit="handleB2BOrderSubmission(event)">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                  
+                  <div class="form-group">
+                    <label class="form-label" for="b2b-suit-color">Suit Base Velvet Color</label>
+                    <select id="b2b-suit-color" class="form-select" required>
+                      <option value="Royal Burgundy">Royal Burgundy Velvet</option>
+                      <option value="Sartorial Indigo">Sartorial Midnight Indigo</option>
+                      <option value="Emerald Sage">Emerald Sage Twill</option>
+                      <option value="Lux Onyx">Lux Onyx Charcoal</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="b2b-print">Textile Print Motif</label>
+                    <select id="b2b-print" class="form-select" required>
+                      <option value="Hairline Pinstripe">Hairline Pinstripe</option>
+                      <option value="Regal Brocade">Regal Vintage Brocade</option>
+                      <option value="Geometric Houndstooth">Geometric Houndstooth</option>
+                      <option value="Classic Solid">Classic Clean Solid</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="b2b-embroidery">Gilded Embroidery Accents</label>
+                    <select id="b2b-embroidery" class="form-select" required>
+                      <option value="Silver Monogram Cuff">Silver Monogram Cuff Thread</option>
+                      <option value="Golden Lapel Crest">Golden Floral Lapel Shield</option>
+                      <option value="Satin Trim Seams">Satin Trim Midnight Weaves</option>
+                      <option value="None">None (Standard Stitching)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="b2b-qty">Batch Quantity (ge 10)</label>
+                    <input type="number" id="b2b-qty" class="form-control" value="12" min="10" max="150" required>
+                  </div>
+
+                </div>
+
+                <div style="text-align: right; margin-top: 1.5rem;">
+                  <button type="submit" id="btn-submit-b2b" class="btn btn-primary btn-sm">Submit Manufacturing Pipeline</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- List past B2B Orders -->
+            <div>
+              <h3 style="font-family: var(--font-sans); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--accent-gold); margin-bottom: 1rem;"><i class="fa-solid fa-list-check" style="margin-right:0.5rem;"></i> Active Wholesale Pipeline</h3>
+              <div class="table-wrapper">
+                <table class="table" id="table-b2b-orders">
+                  <thead>
+                     <tr>
+                        <th>Batch ID</th>
+                        <th>Suit Color</th>
+                        <th>Print Pattern</th>
+                        <th>Accents</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <!-- Loaded dynamically -->
+                     <tr>
+                       <td colspan="6" style="text-align:center; color:var(--text-secondary); font-size:0.8rem; font-style:italic;">No corporate micro-order active yet. Make an interactive customization test above.</td>
+                     </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 4: LOOKBOOK POST MANAGER
+           ========================================== -->
+      <section class="dashboard-panel" id="panel-posts">
+        <h2 style="font-size: 1.8rem; font-weight: 400; color: var(--accent-gold); margin-bottom: 0.5rem; font-family: var(--font-serif)">My Portfolio Lookout Pages</h2>
+        <p style="color:var(--text-secondary); font-size: 0.85rem; margin-bottom: 2rem; padding-bottom: 1rem; border-b: 1px solid rgba(255,255,255,0.04)">Catalog review of your uploaded eveningwear, garments, and lookbook silhouettes. Admins can delete or moderate active items.</p>
+
+        <div class="grid-cols-1 grid-sm-2 grid-lg-3 gap-md" id="user-posts-grid">
+           <!-- Dynamic cards filter loaded here -->
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 5: MY PRODUCTS IN MARKETPLACE
+           ========================================== -->
+      <section class="dashboard-panel" id="panel-products">
+        <h2 style="font-size: 1.8rem; font-weight: 400; color: var(--accent-gold); margin-bottom: 0.5rem; font-family: var(--font-serif)">My Boutique Listings</h2>
+        <p style="color:var(--text-secondary); font-size: 0.85rem; margin-bottom: 2rem; padding-bottom: 1rem; border-b: 1px solid rgba(255,255,255,0.04)">Manage active luxury garments lists, inspect shop margin stocks, and cancel expired listings.</p>
+
+        <div class="grid-cols-1 grid-sm-2 grid-lg-3 gap-md" id="user-products-grid">
+           <!-- Dynamic listings loaded here -->
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col" style="grid-column: span 2;">
+          <div class="footer-logo">DesignDrop.</div>
+          <p style="max-width: 320px; font-size: 0.8rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 1.5rem;">Connecting premier clothing designers with luxury direct retail buyers and corporate manufacturing clients on an immutable, secure ledger platform.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Ecosystem</h4>
+          <a href="feed.html" class="footer-link">Social Feed</a>
+          <a href="shop.html" class="footer-link">Apparel Boutique</a>
+          <a href="about.html" class="footer-link">B2B Specifications</a>
+        </div>
+        <div class="footer-col">
+          <h4>Platform Hub</h4>
+          <a href="login.html" class="footer-link">Designer Join</a>
+          <a href="dashboard.html" class="footer-link">Membership Status</a>
+          <a href="admin.html" class="footer-link">Admin Operations</a>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <div>&copy; 2026 DesignDrop. All copyrights and design registries reserved.</div>
+        <div style="display: flex; gap: 1rem; font-family: var(--font-mono); font-size: 10px; color: var(--accent-gold);">
+          <span>ENV: Production</span>
+          <span>•</span>
+          <span>Database: Supabase Postgres</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    const BASE_URL = 'http://localhost:8000';
+
+    // Host resolver
+    const API_BASE_URL = window.location.host.includes('3000') 
+      ? `${window.location.protocol}//${window.location.host}/api` 
+      : `${BASE_URL}/api`;
+
+    let currentUserId = null;
+    let currentUserRole = null;
+
+    // Toast Notification helper
+    function showToast(message, type = 'normal') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+      toast.innerHTML = `
+        <div style="font-weight:600; font-size: 0.85rem; flex: 1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="opacity: 0.6; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // CHECK AUTHENTICITY ON LAUNCH
+    function checkAuthOrRedirect() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showToast('Identification query missing. Access Denied.', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1200);
+        return;
+      }
+
+      fetch(`${API_BASE_URL}/auth/me`, {
+         headers: { 'Authorization': `Bearer ${token}` }
+      })
+      .then(res => {
+         if (!res.ok) throw new Error();
+         return res.json();
+      })
+      .then(user => {
+         currentUserId = user.id;
+         currentUserRole = user.role;
+
+         // Render Profile variables inside layout
+         document.getElementById('sidebar-user-name').innerText = user.name;
+         document.getElementById('sidebar-user-role').innerText = user.role;
+
+         document.getElementById('prof-raw-id').innerText = user.id;
+         document.getElementById('prof-raw-email').innerText = user.email;
+         document.getElementById('prof-raw-role').innerText = user.role;
+         
+         const tierSpan = document.getElementById('prof-raw-membership');
+         tierSpan.innerText = user.membership_status;
+         if (user.membership_status === 'paid') {
+           tierSpan.className = "badge badge-confirmed";
+         } else {
+           tierSpan.className = "badge badge-pending";
+         }
+
+         // Input fields set
+         document.getElementById('up-name').value = user.name;
+         document.getElementById('up-email').value = user.email;
+
+         // Load Nav Section
+         document.getElementById('nav-auth-section').innerHTML = `
+           <span style="font-size: 0.8rem; color: var(--accent-gold); font-family: var(--font-mono); font-weight:700;">
+             Hi, ${user.name.split(' ')[0]}
+           </span>
+           <a href="dashboard.html" class="btn btn-sm btn-secondary active">Dashboard</a>
+           ${user.role === 'admin' ? '<a href="admin.html" class="btn btn-sm btn-primary">Admin</a>' : ''}
+           <button onclick="logout()" class="btn btn-sm" style="color:var(--accent-danger); font-size:0.75rem; padding:0 0.5rem;"><i class="fa-solid fa-power-off"></i></button>
+         `;
+
+         // Trigger sub tab populations
+         resolveMembershipStatuses();
+         fetchPastB2BRequests();
+         fetchUserOwnPosts();
+         fetchUserOwnProducts();
+      })
+      .catch(() => {
+         localStorage.removeItem('token');
+         localStorage.removeItem('user');
+         window.location.href = 'login.html';
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      showToast('Session deactivated. Proceeding...', 'normal');
+      setTimeout(() => window.location.href = 'index.html', 800);
+    }
+
+    // SIDEBAR TABS ALTERNATOR
+    function switchDashboardTab(tabId) {
+      // Toggle side link highlights
+      const items = document.querySelectorAll('.sidebar-item');
+      items.forEach(item => item.classList.remove('active'));
+      
+      const targetBtn = document.getElementById(`btn-${tabId}`);
+      if (targetBtn) targetBtn.classList.add('active');
+
+      // Toggle panels views
+      const panels = document.querySelectorAll('.dashboard-panel');
+      panels.forEach(p => p.classList.remove('active'));
+
+      const activePanel = document.getElementById(`panel-${tabId.replace('tab-', '')}`);
+      if (activePanel) activePanel.classList.add('active');
+    }
+
+    // TAB 1: LEDGER PROFILE UPDATE
+    function handleProfileLedgerUpdate(event) {
+       event.preventDefault();
+       const token = localStorage.getItem('token');
+       const name = document.getElementById('up-name').value.trim();
+       const email = document.getElementById('up-email').value.trim();
+       const submitBtn = document.getElementById('btn-update-profile');
+
+       submitBtn.disabled = true;
+       submitBtn.innerText = 'Updating...';
+
+       fetch(`${API_BASE_URL}/users/${currentUserId}`, {
+         method: 'PUT',
+         headers: {
+           'Content-Type': 'application/json',
+           'Authorization': `Bearer ${token}`
+         },
+         body: JSON.stringify({ name, email })
+       })
+       .then(async res => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Failed details modifications.');
+          return data;
+       })
+       .then(user => {
+          showToast('Atelier coordinates updated successfully!', 'success');
+          checkAuthOrRedirect();
+       })
+       .catch(err => {
+         showToast(err.message, 'error');
+       })
+       .finally(() => {
+         submitBtn.disabled = false;
+         submitBtn.innerText = 'Update Coordinates';
+       });
+    }
+
+    // TAB 2: RESOLVE MEMBERSHIP STATUSES
+    function resolveMembershipStatuses() {
+       const token = localStorage.getItem('token');
+       const labelText = document.getElementById('mem-current-plan');
+       const expiryText = document.getElementById('mem-expiry-date');
+       const badgeDiv = document.getElementById('mem-status-badge');
+       const upgradeWrapper = document.getElementById('upgrade-tiers-wrapper');
+
+       fetch(`${API_BASE_URL}/memberships/status`, {
+         headers: { 'Authorization': `Bearer ${token}` }
+       })
+       .then(res => res.json())
+       .then(status => {
+          if (status.is_active) {
+             labelText.innerText = status.plan || 'Designer Premium Circle';
+             expiryText.innerText = status.expiry_date ? new Date(status.expiry_date).toLocaleDateString() : 'Active Lifetime access';
+             badgeDiv.innerHTML = `<span class="badge badge-delivered" style="padding:0.5rem 1.25rem; font-size:0.75rem;"><i class="fa-solid fa-circle-check" style="margin-right:0.4rem;"></i> PREMIUM SUBSCRIPTION ACTIVE</span>`;
+             upgradeWrapper.innerHTML = `
+               <div style="text-align: center; background-color: rgba(200,169,126,0.05); border:1px solid var(--accent-gold); padding:3rem; border-radius:8px;">
+                 <i class="fa-solid fa-ribbon" style="font-size: 3rem; color: var(--accent-gold); margin-bottom: 1rem;"></i>
+                 <h3 style="font-family:var(--font-serif); margin-bottom:0.5rem; font-size:1.5rem;">Couture Guild Privilege Unlocked</h3>
+                 <p style="color:var(--text-secondary); max-width:480px; margin:0 auto; font-size:0.85rem;">You hold complete verified authorization to publishlookbooks, list products on shopfronts, and review design critique boards.</p>
+               </div>
+             `;
+          } else {
+             labelText.innerText = "Free Visitor Index";
+             expiryText.innerText = "No active expirations";
+             badgeDiv.innerHTML = `<span class="badge badge-pending" style="padding:0.5rem 1.25rem; font-size:0.75rem;">FREE UNVERIFIED LEVEL</span>`;
+          }
+       });
+    }
+
+    function handleMembershipUpgrade(planName) {
+       const token = localStorage.getItem('token');
+       
+       if (confirm(`Do you wish to activate premium membership: "${planName}" ? This transaction utilizes mock payment checkpoints.`)) {
+          fetch(`${API_BASE_URL}/memberships/activate`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ plan: planName })
+          })
+          .then(async res => {
+             const data = await res.json();
+             if (!res.ok) throw new Error(data.detail);
+             return data;
+          })
+          .then(() => {
+             showToast('Couture licensing activated! Status: PAID.', 'success');
+             checkAuthOrRedirect();
+          })
+          .catch(err => {
+             showToast(err.message, 'error');
+          });
+       }
+    }
+
+    // TAB 3: B2B SUIT PIPELINE MANAGEMENT
+    function fetchPastB2BRequests() {
+       const token = localStorage.getItem('token');
+       const tbody = document.querySelector('#table-b2b-orders tbody');
+
+       fetch(`${API_BASE_URL}/b2b/orders/`, {
+         headers: { 'Authorization': `Bearer ${token}` }
+       })
+       .then(res => res.json())
+       .then(orders => {
+          if (!orders || orders.length === 0) {
+             tbody.innerHTML = `
+               <tr>
+                 <td colspan="6" style="text-align:center; color:var(--text-secondary); font-size:0.8rem; font-style:italic;">No corporate micro-order active yet. Make an interactive customization test above.</td>
+               </tr>
+             `;
+             return;
+          }
+
+          tbody.innerHTML = orders.map(ord => {
+             let badgeClass = 'badge-pending';
+             if (ord.status === 'confirmed') badgeClass = 'badge-confirmed';
+             if (ord.status === 'in_production') badgeClass = 'badge-in-production';
+             if (ord.status === 'delivered') badgeClass = 'badge-delivered';
+
+             return `
+               <tr>
+                 <td style="font-family:var(--font-mono); font-size:0.72rem; color:var(--accent-gold)">${ord.id.slice(0,8).toUpperCase()}</td>
+                 <td>${ord.suit_color}</td>
+                 <td>${ord.print_design}</td>
+                 <td>${ord.embroidery_design}</td>
+                 <td style="font-weight:700;">${ord.quantity} pcs</td>
+                 <td><span class="badge ${badgeClass}">${ord.status.replace('_', ' ')}</span></td>
+               </tr>
+             `;
+          }).join('');
+       });
+    }
+
+    function handleB2BOrderSubmission(event) {
+       event.preventDefault();
+       const token = localStorage.getItem('token');
+       const color = document.getElementById('b2b-suit-color').value;
+       const print = document.getElementById('b2b-print').value;
+       const embroidery = document.getElementById('b2b-embroidery').value;
+       const qty = parseInt(document.getElementById('b2b-qty').value) || 12;
+
+       const submitBtn = document.getElementById('btn-submit-b2b');
+
+       submitBtn.disabled = true;
+       submitBtn.innerText = 'Spooling Pipeline...';
+
+       fetch(`${API_BASE_URL}/b2b/orders/`, {
+         method: 'POST',
+         headers: {
+           'Content-Type': 'application/json',
+           'Authorization': `Bearer ${token}`
+         },
+         body: JSON.stringify({ suit_color: color, print_design: print, embroidery_design: embroidery, quantity: qty })
+       })
+       .then(async res => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Custom B2B order compilation failed.');
+          return data;
+       })
+       .then(() => {
+          showToast('Wholesale manufacturing batch logged in queue!', 'success');
+          fetchPastB2BRequests();
+       })
+       .catch(err => {
+         showToast(err.message, 'error');
+       })
+       .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerText = 'Submit Manufacturing Pipeline';
+       });
+    }
+
+    // TAB 4 & 5: USER OWN LOOKBOOKS & PRODUCTS DYNAMIC DELETION
+    function fetchUserOwnPosts() {
+       const grid = document.getElementById('user-posts-grid');
+       grid.innerHTML = `<span class="loader-spinner" style="margin:2rem auto; display:block;"></span>`;
+
+       fetch(`${API_BASE_URL}/posts/`)
+       .then(res => res.json())
+       .then(posts => {
+          // Filter own designs
+          const own = posts.filter(p => p.user_id === currentUserId);
+          
+          if (own.length === 0) {
+             grid.innerHTML = `
+               <div style="grid-column: 1 / -1; text-align:center; padding:3rem; background:rgba(255,255,255,0.01); border:1px solid rgba(255,255,255,0.03); border-radius:4px;">
+                 <p style="color:var(--text-secondary); font-size: 0.85rem; font-style:italic;">No lookbooks published yet. Head over to the feed tab to contribute.</p>
+               </div>
+             `;
+             return;
+          }
+
+          grid.innerHTML = own.map(post => `
+             <div class="card" style="padding:1rem;" id="own-post-${post.id}">
+                <div class="lookbook-image-wrapper" style="aspect-ratio:3/4; margin-bottom:0.75rem;">
+                   <img src="${post.image_url}" referrerPolicy="no-referrer">
+                </div>
+                <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.4; flex:1; margin-bottom:1rem;">${post.caption}</p>
+                
+                <div style="text-align:right;">
+                  <button onclick="deleteOwnPost('${post.id}')" class="btn btn-danger btn-sm" style="padding: 0.3rem 0.75rem; font-size: 10px;"><i class="fa-solid fa-trash"></i> Delete Post</button>
+                </div>
+             </div>
+          `).join('');
+       });
+    }
+
+    function deleteOwnPost(postId) {
+       const token = localStorage.getItem('token');
+       if (confirm('Are you absolutely sure you wish to delete and purge this lookbook collection?')) {
+          fetch(`${API_BASE_URL}/posts/${postId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          })
+          .then(res => {
+             if (!res.ok) throw new Error('Deletion was blocked by server.');
+             showToast('Lookbook piece permanently purged.', 'success');
+             fetchUserOwnPosts();
+          })
+          .catch(err => {
+             showToast(err.message, 'error');
+          });
+       }
+    }
+
+    function fetchUserOwnProducts() {
+       const grid = document.getElementById('user-products-grid');
+       grid.innerHTML = `<span class="loader-spinner" style="margin:2rem auto; display:block;"></span>`;
+
+       fetch(`${API_BASE_URL}/products/`)
+       .then(res => res.json())
+       .then(products => {
+          const own = products.filter(p => p.designer_id === currentUserId);
+          
+          if (own.length === 0) {
+             grid.innerHTML = `
+               <div style="grid-column: 1 / -1; text-align:center; padding:3rem; background:rgba(255,255,255,0.01); border:1px solid rgba(255,255,255,0.03); border-radius:4px;">
+                 <p style="color:var(--text-secondary); font-size:0.85rem; font-style:italic;">No products exhibited on shelves. List details in the Shop section.</p>
+               </div>
+             `;
+             return;
+          }
+
+          grid.innerHTML = own.map(prod => `
+             <div class="card" style="padding:1rem;" id="own-prod-${prod.id}">
+                <div class="lookbook-image-wrapper" style="aspect-ratio:1/1; margin-bottom:0.75rem;">
+                   <img src="${prod.image_url}" referrerPolicy="no-referrer">
+                </div>
+                <h4 style="margin-bottom:0.25rem; font-size:1rem; font-family:var(--font-sans); color:var(--accent-gold); font-weight:600;">${prod.title}</h4>
+                <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:1rem;">
+                  <span style="font-family:var(--font-mono); font-weight:700;">$${prod.price.toFixed(2)}</span>
+                  <span style="color:var(--text-secondary);">Stock: ${prod.stock} left</span>
+                </div>
+                
+                <div style="text-align:right;">
+                  <button onclick="deleteOwnProduct('${prod.id}')" class="btn btn-danger btn-sm" style="padding: 0.3rem 0.75rem; font-size: 10px;"><i class="fa-solid fa-trash"></i> Remove Product</button>
+                </div>
+             </div>
+          `).join('');
+       });
+    }
+
+    function deleteOwnProduct(prodId) {
+       const token = localStorage.getItem('token');
+       if (confirm('Are you absolutely sure you wish to remove and deregister this boutique item listing?')) {
+          fetch(`${API_BASE_URL}/products/${prodId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+          })
+          .then(res => {
+             if (!res.ok) throw new Error('Deletion was blocked by server constraints.');
+             showToast('Listing removed from boutique catalogues.', 'success');
+             fetchUserOwnProducts();
+          })
+          .catch(err => {
+             showToast(err.message, 'error');
+          });
+       }
+    }
+
+    // FIRE BOOT
+    document.addEventListener('DOMContentLoaded', () => {
+       checkAuthOrRedirect();
+    });
+  </script>
+</body>
+</html>
